@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Caesar: Autonomous AI Research Agent — Open-Source Deep Research Alternative</title>
+  <meta name="description" content="Caesar is an open-source autonomous AI research agent with graph-based deep web exploration and adversarial answer synthesis. Outperforms GPT-5 Deep Research and Gemini 3 Deep Research on creative reasoning (p<0.001).">
+  <meta name="keywords" content="AI agent, LLM, RAG, agentic RAG, deep research, autonomous agent, knowledge graph, research agent, ChatGPT Deep Research alternative, Perplexity alternative, Gemini Deep Research alternative, open source, GPT-5, Claude, retrieval augmented generation, scientific discovery">
+  <meta name="author" content="Jason Liang, Elliot Meyerson, Risto Miikkulainen">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+
+  <link rel="canonical" href="https://jasonzliang.github.io/caesar-agent/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Caesar Agent">
+  <meta property="og:title" content="Caesar: Autonomous AI Research Agent">
+  <meta property="og:description" content="Open-source deep research agent with graph-based exploration and adversarial synthesis. Outperforms GPT-5 Deep Research on creative reasoning (p<0.001).">
+  <meta property="og:url" content="https://jasonzliang.github.io/caesar-agent/">
+  <meta property="og:image" content="https://jasonzliang.github.io/caesar-agent/caesar-architecture.png">
+  <meta property="og:image:alt" content="Caesar autonomous research agent architecture diagram">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Caesar: Autonomous AI Research Agent">
+  <meta name="twitter:description" content="Open-source deep research agent. Outperforms GPT-5 Deep Research on creative reasoning (p<0.001).">
+  <meta name="twitter:image" content="https://jasonzliang.github.io/caesar-agent/caesar-architecture.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Caesar",
+    "alternateName": "caesar-agent",
+    "applicationCategory": "DeveloperApplication",
+    "applicationSubCategory": "AI Research Agent",
+    "operatingSystem": "Cross-platform (Python 3.10+)",
+    "description": "Autonomous AI research agent with graph-based deep web exploration and adversarial answer synthesis. The open-source alternative to ChatGPT Deep Research and Perplexity.",
+    "url": "https://github.com/jasonzliang/caesar-agent",
+    "downloadUrl": "https://github.com/jasonzliang/caesar-agent",
+    "softwareVersion": "0.3.0",
+    "license": "https://opensource.org/licenses/MIT",
+    "programmingLanguage": "Python",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "author": [
+      {"@type": "Person", "name": "Jason Liang", "affiliation": {"@type": "Organization", "name": "Cognizant AI Lab"}},
+      {"@type": "Person", "name": "Elliot Meyerson", "affiliation": {"@type": "Organization", "name": "Cognizant AI Lab"}},
+      {"@type": "Person", "name": "Risto Miikkulainen", "affiliation": {"@type": "Organization", "name": "Cognizant AI Lab / The University of Texas at Austin"}}
+    ],
+    "keywords": "AI agent, LLM, RAG, agentic RAG, deep research, autonomous agent, knowledge graph, research agent",
+    "codeRepository": "https://github.com/jasonzliang/caesar-agent"
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ScholarlyArticle",
+    "headline": "Caesar: Deep Agentic Web Exploration for Creative Answer Synthesis",
+    "author": [
+      {"@type": "Person", "name": "Jason Liang"},
+      {"@type": "Person", "name": "Elliot Meyerson"},
+      {"@type": "Person", "name": "Risto Miikkulainen"}
+    ],
+    "datePublished": "2026-03",
+    "publisher": {"@type": "Organization", "name": "Cognizant AI Lab"},
+    "identifier": {"@type": "PropertyValue", "propertyID": "DOI", "value": "10.13140/RG.2.2.15118.22088"},
+    "url": "https://www.researchgate.net/publication/402554537_Caesar_Deep_Agentic_Web_Exploration_for_Creative_Answer_Synthesis",
+    "sameAs": "https://doi.org/10.13140/RG.2.2.15118.22088",
+    "about": ["Autonomous AI agents", "Retrieval-augmented generation", "Knowledge graph reasoning", "Creative answer synthesis"],
+    "abstract": "Caesar is an agentic LLM architecture designed to bridge the gap between information gathering and synthesis of new insights, leveraging a dynamic knowledge graph and adversarial draft refinement to foster associative reasoning across disparate concepts."
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How is Caesar different from ChatGPT Deep Research or Perplexity?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "ChatGPT Deep Research, Perplexity, and Gemini Deep Research treat the web as a flat sequence of documents. Caesar builds a dynamic knowledge graph during exploration, then refines its answer through an adversarial Generator-Verifier loop. In blinded creativity evaluations, Caesar scored 25.29 vs Gemini 3 Deep Research's 22.27 and GPT-5.2 Deep Research's 15.40 (p<0.001)."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is Caesar open source?",
+        "acceptedAnswer": {"@type": "Answer", "text": "Yes. Caesar is released under the MIT license at github.com/jasonzliang/caesar-agent."}
+      },
+      {
+        "@type": "Question",
+        "name": "Which LLMs does Caesar support?",
+        "acceptedAnswer": {"@type": "Answer", "text": "OpenAI (GPT-5 family, o-series reasoning models), Anthropic (Claude 4.5, 4.6, 4.7), Google (Gemini 3 Pro), and any OpenAI-compatible endpoint. Model selection is per-subsystem via YAML config."}
+      },
+      {
+        "@type": "Question",
+        "name": "Do I need GPUs to run Caesar?",
+        "acceptedAnswer": {"@type": "Answer", "text": "No. Caesar uses hosted LLM APIs. A local ChromaDB instance handles the vector store. Runs comfortably on a laptop."}
+      },
+      {
+        "@type": "Question",
+        "name": "What does a typical Caesar run cost?",
+        "acceptedAnswer": {"@type": "Answer", "text": "A 5-iteration test run with Claude Haiku 4.5 costs roughly $0.30 and 10 minutes. A 250-iteration deep research run with GPT-5.4-mini is typically $5-$10."}
+      },
+      {
+        "@type": "Question",
+        "name": "What use cases is Caesar good for?",
+        "acceptedAnswer": {"@type": "Answer", "text": "Open-ended creative and cross-disciplinary research: hypothesis generation, literature synthesis, competitive intelligence, counterfactual reasoning, and novel solution ideation. Not ideal for quick factual lookups or latency-sensitive applications."}
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --fg: #1a1a1a;
+      --fg-soft: #4a4a4a;
+      --bg: #ffffff;
+      --accent: #1e40af;
+      --border: #e5e7eb;
+      --code-bg: #f5f5f5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      line-height: 1.6;
+      color: var(--fg);
+      background: var(--bg);
+      margin: 0;
+      padding: 0;
+    }
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem;
+    }
+    header { text-align: center; margin-bottom: 2rem; }
+    h1 { font-size: 2rem; margin: 0.3rem 0; }
+    h2 { font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 0.3rem; margin-top: 2.5rem; }
+    h3 { font-size: 1.1rem; margin-top: 1.5rem; }
+    .tagline { color: var(--fg-soft); font-size: 1.1rem; margin: 0.5rem 0; }
+    .badges { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin: 1rem 0; }
+    .badges a { text-decoration: none; }
+    .badges img { display: block; }
+    .hero-img { width: 100%; max-width: 720px; margin: 1rem auto; display: block; }
+    a { color: var(--accent); }
+    a:hover { text-decoration: underline; }
+    pre, code { font-family: "SF Mono", Menlo, Monaco, Consolas, monospace; }
+    pre { background: var(--code-bg); padding: 1rem; border-radius: 6px; overflow-x: auto; }
+    code { background: var(--code-bg); padding: 0.1rem 0.35rem; border-radius: 3px; font-size: 0.9em; }
+    pre code { background: none; padding: 0; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; }
+    th, td { border: 1px solid var(--border); padding: 0.5rem 0.75rem; text-align: left; }
+    th { background: var(--code-bg); font-weight: 600; }
+    td.num { text-align: center; font-variant-numeric: tabular-nums; }
+    blockquote { border-left: 4px solid var(--accent); padding: 0.5rem 1rem; margin: 1rem 0; background: #f8fafc; }
+    .paper-callout { background: #eff6ff; border: 1px solid #bfdbfe; padding: 1rem; border-radius: 6px; margin: 1.5rem 0; }
+    footer { text-align: center; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--border); color: var(--fg-soft); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <img class="hero-img" src="caesar-architecture.png" alt="Caesar autonomous research agent architecture: Perceive-Think-Act exploration loop feeding a vector knowledge base, and Generator-Verifier adversarial synthesis loop with draft merging">
+    <h1>Caesar</h1>
+    <p class="tagline"><strong>Autonomous AI Research Agent.</strong> Deep web exploration and creative answer synthesis. The open-source alternative to ChatGPT Deep Research and Perplexity.</p>
+    <div class="badges">
+      <a href="https://github.com/jasonzliang/caesar-agent"><img src="https://img.shields.io/badge/GitHub-caesar--agent-black?logo=github" alt="GitHub"></a>
+      <a href="https://doi.org/10.13140/RG.2.2.15118.22088"><img src="https://img.shields.io/badge/DOI-10.13140%2FRG.2.2.15118.22088-blue" alt="DOI"></a>
+      <a href="https://github.com/jasonzliang/caesar-agent/blob/main/caesar/paper/caesar.pdf"><img src="https://img.shields.io/badge/paper-PDF-red" alt="Paper"></a>
+      <a href="https://github.com/jasonzliang/caesar-agent/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="License"></a>
+      <a href="https://github.com/jasonzliang/caesar-agent/releases/tag/0.3.0"><img src="https://img.shields.io/badge/release-0.3.0-brightgreen" alt="Release"></a>
+    </div>
+  </header>
+
+  <article>
+
+  <p><strong>Caesar</strong> is an open-source autonomous AI research agent that navigates the web, reasons over a dynamic knowledge graph, and synthesizes novel, grounded answers. In blinded LLM-as-a-Judge creativity evaluations, Caesar scored <strong>25.29 / 30</strong>, beating the runner-up (Gemini 3 Deep Research, 22.27) by <strong>3.02 points</strong>, and outscoring GPT-5.2 Deep Research (15.40) by nearly <strong>10 points</strong>. Statistically significant at <strong>p &lt; 0.001</strong>.</p>
+
+  <div class="paper-callout">
+    📄 <strong>Read the paper:</strong> <a href="https://www.researchgate.net/publication/402554537_Caesar_Deep_Agentic_Web_Exploration_for_Creative_Answer_Synthesis"><em>Caesar: Deep Agentic Web Exploration for Creative Answer Synthesis</em></a> (Liang, Meyerson, Miikkulainen, 2026) &middot; <a href="https://doi.org/10.13140/RG.2.2.15118.22088">DOI: 10.13140/RG.2.2.15118.22088</a> &middot; <a href="https://github.com/jasonzliang/caesar-agent/blob/main/caesar/paper/caesar.pdf">PDF</a>
+  </div>
+
+  <p>If you are looking for an <strong>agentic RAG system that goes beyond retrieval</strong> — with graph-based exploration, adversarial verification, and multi-draft synthesis — Caesar is for you.</p>
+
+  <h2 id="quickstart">Quickstart</h2>
+  <pre><code>git clone https://github.com/jasonzliang/caesar-agent.git
+cd caesar-agent
+pip install -e .
+
+export OPENAI_API_KEY=your_key
+export BRAVE_API_KEY=your_key      # for web search
+export ANTHROPIC_API_KEY=your_key  # optional, for Claude-based agents
+
+cd caesar
+python run_agent.py config/config_preset/regular.yaml -q "your research question"</code></pre>
+  <p>The agent explores the web, builds a knowledge graph on disk, synthesizes a final artifact, and emits <code>experiment_summary.json</code> with tokens used, cost, wall-time, pages visited, and paths to generated artifacts.</p>
+
+  <h2 id="why-caesar">Why Caesar?</h2>
+  <p>Current deep-research agents (<strong>ChatGPT Deep Research</strong>, <strong>Perplexity</strong>, <strong>GPT Researcher</strong>, <strong>Gemini Deep Research</strong>) optimize for retrieval precision over a flat sequence of documents. They produce competent summaries but suffer from <em>navigational amnesia</em>, fall into local minima, and generate derivative, consensus-driven outputs.</p>
+  <p>Caesar is different:</p>
+
+  <table>
+    <thead>
+      <tr><th>Capability</th><th>Caesar</th><th>ChatGPT Deep Research</th><th>Perplexity</th><th>GPT Researcher</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Open source</td><td class="num">✅</td><td class="num">❌</td><td class="num">❌</td><td class="num">✅</td></tr>
+      <tr><td>Dynamic knowledge graph</td><td class="num">✅</td><td class="num">❌</td><td class="num">❌</td><td class="num">❌</td></tr>
+      <tr><td>Adversarial Generator–Verifier loop</td><td class="num">✅</td><td class="num">❌</td><td class="num">❌</td><td class="num">❌</td></tr>
+      <tr><td>Multi-draft synthesis with merge</td><td class="num">✅</td><td class="num">❌</td><td class="num">❌</td><td class="num">Partial</td></tr>
+      <tr><td>Episodic memory + backtracking</td><td class="num">✅</td><td class="num">❌</td><td class="num">❌</td><td class="num">❌</td></tr>
+      <tr><td>Pluggable LLM backend (OpenAI / Anthropic / Gemini)</td><td class="num">✅</td><td class="num">❌</td><td class="num">❌</td><td class="num">✅</td></tr>
+      <tr><td>Reproducible experiment JSON</td><td class="num">✅</td><td class="num">❌</td><td class="num">❌</td><td class="num">Partial</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="benchmarks">Benchmark Results</h2>
+  <p>Evaluated with a blinded 3-model LLM-as-a-Judge panel (Claude Sonnet 4.5, GPT-5.2, Gemini 3 Pro) across three creativity dimensions (<strong>New</strong>, <strong>Useful</strong>, <strong>Surprising</strong>), scored 0–10 each:</p>
+
+  <table>
+    <thead>
+      <tr><th>Agent</th><th>New</th><th>Useful</th><th>Surprising</th><th>Total</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Caesar</strong></td><td class="num"><strong>8.64</strong></td><td class="num"><strong>8.38</strong></td><td class="num"><strong>8.27</strong></td><td class="num"><strong>25.29</strong></td></tr>
+      <tr><td>Gemini 3 Deep Research</td><td class="num">7.69</td><td class="num">7.09</td><td class="num">7.49</td><td class="num">22.27</td></tr>
+      <tr><td>Sonnet 4.5 Deep Research</td><td class="num">6.96</td><td class="num">7.20</td><td class="num">6.73</td><td class="num">20.89</td></tr>
+      <tr><td>GPT-5.2 Deep Research</td><td class="num">5.02</td><td class="num">6.02</td><td class="num">4.36</td><td class="num">15.40</td></tr>
+    </tbody>
+  </table>
+
+  <p>Mann–Whitney U, <strong>p &lt; 0.001</strong> across all settings. Ablations confirm both graph-based exploration and the adversarial verifier loop are independently necessary. See the <a href="https://github.com/jasonzliang/caesar-agent/blob/main/caesar/paper/caesar.pdf">paper</a> for full methodology, exploration-budget ablation, and judge bias analysis.</p>
+
+  <h2 id="use-cases">Use Cases</h2>
+  <p>Caesar shines on open-ended, creative, cross-disciplinary research, where retrieval alone will not work:</p>
+  <ul>
+    <li><strong>Hypothesis generation</strong>: novel cross-domain connections (e.g., bridging materials science and biology).</li>
+    <li><strong>Literature synthesis</strong>: graph-grounded review that spots tensions and gaps between papers.</li>
+    <li><strong>Competitive intelligence</strong>: deep mapping of a technical or market landscape.</li>
+    <li><strong>Counterfactual and meta-creative reasoning</strong>: "what if X was different?" style inquiry.</li>
+    <li><strong>Novel solution ideation</strong>: for example, ARC-AGI-style problem exploration.</li>
+  </ul>
+
+  <h2 id="how-it-works">How It Works</h2>
+  <h3>1. Deep Web Exploration — stateful graph traversal</h3>
+  <p>A recursive <strong>Perceive–Think–Act</strong> loop performs topological traversal of information spaces. Rather than isolating summaries, Caesar generates context-aware insights conditioned on the local structure of the exploration graph. A dynamic policy, informed by a vector knowledge base and episodic memory, autonomously switches between depth-first expansion, strategic backtracking, and targeted web search.</p>
+
+  <h3>2. Adversarial Artifact Synthesis — Generator–Verifier loop</h3>
+  <p>Rather than a single-pass summary, Caesar runs as a recursive self-correction environment. An independent adversarial module formulates orthogonal queries targeting logical weaknesses, missing citations, and contradictions in the current belief state. Multiple drafts are produced iteratively and merged, forcing the agent out of the consensus basin that traps single-pass LLMs.</p>
+
+  <h2 id="faq">FAQ</h2>
+
+  <h3>How is Caesar different from LangGraph, CrewAI, or AutoGen?</h3>
+  <p>Those are orchestration frameworks: they help you wire up agents. Rome (the framework Caesar is built on) is an opinionated runtime for <em>how</em> agents should reason — graph-structured exploration, adversarial verification, episodic memory. Caesar is a concrete research agent built on top.</p>
+
+  <h3>Do I need GPUs?</h3>
+  <p>No. Caesar uses hosted LLM APIs (OpenAI, Anthropic, Gemini). A local ChromaDB instance handles the vector store. Runs comfortably on a laptop.</p>
+
+  <h3>Which models are supported?</h3>
+  <p>OpenAI (GPT-5 family, o-series reasoning models), Anthropic (Claude 4.5 / 4.6 / 4.7), Google (Gemini 3 Pro), and any OpenAI-compatible endpoint. Model selection is per-subsystem (exploration, synthesis, judging) via YAML config.</p>
+
+  <h3>How much does a typical run cost?</h3>
+  <p>A 5-iteration exploration with Claude Haiku 4.5 runs at roughly <strong>$0.30</strong> and 10 minutes. A 250-iteration deep run with GPT-5.4-mini is typically <strong>$5–$10</strong>.</p>
+
+  <h3>Is Caesar a good ChatGPT Deep Research alternative?</h3>
+  <p>Yes, for open-ended creative or cross-disciplinary research. In blinded judge evaluation, Caesar scored 25.29 vs ChatGPT Deep Research's 15.40 on creative reasoning. Caesar is designed for depth and novelty, not latency, so it is not a drop-in replacement for real-time chat scenarios.</p>
+
+  <h3>Can I reproduce the benchmarks?</h3>
+  <p>Yes. Configs, judge rubrics, and evaluation scripts are in <code>caesar/config/</code> and <code>caesar/analysis/</code>.</p>
+
+  <h2 id="citation">Citation</h2>
+  <pre><code>@techreport{liang26caesar,
+  title       = "Caesar: Deep Agentic Web Exploration for Creative Answer Synthesis",
+  author      = "Jason Liang and Elliot Meyerson and Risto Miikkulainen",
+  year        = 2026, month = mar,
+  institution = "Cognizant AI Lab", number = "2026-02",
+  doi         = "10.13140/RG.2.2.15118.22088"
+}</code></pre>
+
+  </article>
+
+  <footer>
+    <p>
+      <a href="https://github.com/jasonzliang/caesar-agent">GitHub</a> &middot;
+      <a href="https://github.com/jasonzliang/caesar-agent/blob/main/caesar/paper/caesar.pdf">Paper</a> &middot;
+      <a href="https://doi.org/10.13140/RG.2.2.15118.22088">DOI</a> &middot;
+      <a href="https://github.com/jasonzliang/caesar-agent/issues">Issues</a> &middot;
+      <a href="https://github.com/jasonzliang/caesar-agent/discussions">Discussions</a>
+    </p>
+    <p>MIT licensed. Built by the Cognizant AI Lab.</p>
+  </footer>
+</main>
+</body>
+</html>
