@@ -48,7 +48,7 @@ Caesar operates as an "Insight Hunter" rather than a traditional search engine. 
 ## Architecture
 
 <p align="center">
-  <img src="paper/caesar.png" alt="Caesar architecture: Perceive-Think-Act exploration loop feeding a vector knowledge base, and Generator-Verifier adversarial synthesis loop with draft merging and ELI5 post-processing" width="720"/>
+  <img src="../docs/caesar.png" alt="Caesar architecture: Perceive-Think-Act exploration loop feeding a vector knowledge base, and Generator-Verifier adversarial synthesis loop with draft merging and ELI5 post-processing" width="720"/>
 </p>
 
 **Phase 1 (left): Deep Web Exploration.** A dynamic exploration policy controls a three-stage loop (Perceive, Think, Act) to traverse the web and build a knowledge graph + knowledge base from insights.

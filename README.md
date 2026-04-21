@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="caesar/paper/caesar.png" alt="Caesar autonomous research agent architecture: Perceive-Think-Act exploration loop and Generator-Verifier adversarial synthesis" width="720"/>
+  <img src="docs/caesar.png" alt="Caesar autonomous research agent architecture: Perceive-Think-Act exploration loop and Generator-Verifier adversarial synthesis" width="720"/>
 </p>
 
 <h1 align="center">Caesar: Autonomous AI Research Agent</h1>
