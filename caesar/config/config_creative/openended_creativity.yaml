@@ -24,11 +24,12 @@ CaesarAgent:
   quick_explore_insights: False
   exploration_llm_config:
     model: gpt-5.2
-    reasoning_effort: medium
+    reasoning_effort: low
 
-  overwrite_role_file: config/role/self_transcend_role_v1.txt
-  # adapt_role_file: config/role/self_transcend_insights_v1.txt
+  overwrite_role_file: config/custom_role/self_transcend_role_v3.txt
+  adapt_role_file:     config/custom_role/self_transcend_insights_v4.txt
   adapt_role: True
+  role_max_length: 400
 
 ArtifactSynthesizer:
   synthesis_iterations: 30
@@ -56,7 +57,7 @@ AgentMemory:
 
 ChromaClientManager:
   model: gpt-5.2
-  reasoning_effort: medium
+  reasoning_effort: low
 
 # ============================================================================
 # LOGGING CONFIGURATION
