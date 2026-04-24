@@ -427,9 +427,12 @@ IMPORATNT: Your response must start with "Your role:" followed by the adapted ro
             return False
 
     def _is_allowed_url(self, url: str) -> bool:
-        """Check if URL is within allowed domains"""
-        if self.allow_all_domains: return True
+        """Check if URL is within allowed domains, and not in blocked domains when no allow-list is in effect"""
         parsed = urlparse(url)
+        if self.allow_all_domains:
+            if self.blocked_domains and any(d in parsed.netloc for d in self.blocked_domains):
+                return False
+            return True
         return any(domain in parsed.netloc for domain in self.allowed_domains)
 
     def _compute_nav_headers(self, url: str, referer_url: Optional[str] = None) -> Dict[str, str]:

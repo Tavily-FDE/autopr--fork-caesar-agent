@@ -169,6 +169,7 @@ def build_config_summary(agent):
             "Starting Query": agent.starting_query,
             "Additional Queries": agent.additional_starting_queries,
             "Allowed Domains": ', '.join(agent.allowed_domains) if not agent.allow_all_domains else "* (ALL DOMAINS)",
+            "Blocked Domains": ', '.join(agent.blocked_domains) if (agent.allow_all_domains and agent.blocked_domains) else "(none)",
             "Max Web Searches": agent.max_web_searches,
             "Max Depth": agent.max_depth,
             "Role Customized": agent.adapt_role or bool(agent.overwrite_role_file),
