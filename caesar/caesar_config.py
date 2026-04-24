@@ -71,6 +71,9 @@ MAX_SYNTHESIS_QA_CONTEXT = 50
 NUM_SYNTHESIS_RETRIES = 5
 # Whether to save synthesis artifact as JSON (in addition to text)
 SYNTHESIS_SAVE_JSON = False
+# Max times the starting page can be regenerated ("reseeded") via a fresh
+# Brave search when its link pool is exhausted (separate from max_web_searches)
+MAX_RESEEDS = 5
 
 CAESAR_CONFIG = {
     "CaesarAgent": {

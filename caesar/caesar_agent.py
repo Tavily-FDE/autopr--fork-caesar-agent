@@ -29,7 +29,7 @@ from rome.kb_client import ChromaClientManager
 
 from .artifact_synthesis import ArtifactSynthesizer
 from .brave_search import BraveSearch
-from .caesar_config import MAX_NUM_LINKS, MAX_NUM_VISITED_LINKS, NEIGHBORHOOD_DISTANCE, MAX_NUM_NEIGHBORS, MAX_NUM_ANCESTORS, MAX_TEXT_LENGTH, REQUESTS_TIMEOUT, REQUESTS_HEADERS, BASELINE_BLOCKED_DOMAINS, CAESAR_CONFIG
+from .caesar_config import MAX_NUM_LINKS, MAX_NUM_VISITED_LINKS, NEIGHBORHOOD_DISTANCE, MAX_NUM_NEIGHBORS, MAX_NUM_ANCESTORS, MAX_TEXT_LENGTH, REQUESTS_TIMEOUT, REQUESTS_HEADERS, BASELINE_BLOCKED_DOMAINS, MAX_RESEEDS, CAESAR_CONFIG
 
 
 class CaesarAgent(BaseAgent):
@@ -122,8 +122,10 @@ You navigate through information space systematically yet creatively, always wit
             self.logger.info("Wildcard '*' detected - allowing ALL domains")
 
     def _setup_brave_search(self) -> None:
-        """Setup brave search"""
-        self.web_searches_used = 0
+        """Generate (or regenerate) the starting_url via a fresh Brave search
+        over LLM-generated queries. Safe to call multiple times."""
+        if not hasattr(self, 'web_searches_used'):
+            self.web_searches_used = 0
         if not self.starting_query or self.max_iterations == 0:
             return
 
@@ -255,6 +257,7 @@ IMPORATNT: Your response must start with "Your role:" followed by the adapted ro
         self.session_costs = []
         self.session_start_cost = 0.0
         self.session_start_calls = 0
+        self.reseeds_used = 0
 
     def _validate_caesar_config(self) -> None:
         """Validate Caesar-specific configuration"""
@@ -329,6 +332,7 @@ IMPORATNT: Your response must start with "Your role:" followed by the adapted ro
                 'failed_urls': list(self.failed_urls),
                 'visited_urls': self.visited_urls,
                 'web_searches_used': self.web_searches_used,
+                'reseeds_used': self.reseeds_used,
                 'traversal_history': self.traversal_history,
                 'graph': nx.node_link_data(self.graph, edges="edges"),
                 'config': {
@@ -393,6 +397,7 @@ IMPORATNT: Your response must start with "Your role:" followed by the adapted ro
             self.current_url = self.url_stack[-1]
 
             self.web_searches_used = data.get('web_searches_used', self.web_searches_used)
+            self.reseeds_used = data.get('reseeds_used', self.reseeds_used)
             self.traversal_history = data.get('traversal_history', self.traversal_history)
             self.visited_urls = data.get('visited_urls', self.visited_urls)
             self.url_stack = data.get('url_stack', self.url_stack)
@@ -1018,6 +1023,9 @@ Your response must be valid JSON only, nothing else."""
     def act(self, links: List[Tuple[str, str]]) -> Optional[str]:
         """Phase 3: Choose next URL based on accumulated knowledge"""
         if not links and len(self.url_stack) == 1:
+            new_url = self._reseed_starting_page()
+            if new_url:
+                return new_url
             self.logger.error("[ACT] No links at starting_url - exploration exhausted")
             return ""
         if self.current_depth > self.max_depth or not links:
@@ -1106,6 +1114,39 @@ Your response must be valid JSON only, nothing else."""
         self.url_stack = [self.starting_url]
         self.current_url = self.starting_url
         self.current_depth = len(self.url_stack)
+
+    def _reseed_starting_page(self) -> Optional[str]:
+        """When the starting page's link pool is exhausted, regenerate it by
+        re-running the same Brave-search setup. Bounded by MAX_RESEEDS
+        (independent of max_web_searches). Returns the new starting_url, or
+        None if the reseed budget is spent or the search fails."""
+        if not self.starting_query:
+            return None
+        if self.reseeds_used >= MAX_RESEEDS:
+            self.logger.error(
+                f"[RESEED] Budget exhausted ({self.reseeds_used}/{MAX_RESEEDS})")
+            return None
+
+        old_url = self.starting_url
+        try:
+            self._setup_brave_search()
+        except Exception as e:
+            self.logger.error(f"[RESEED] Brave search failed: {e}")
+            self.starting_url = old_url
+            return None
+
+        if not self.starting_url or self.starting_url == old_url:
+            self.starting_url = old_url
+            return None
+
+        self.reseeds_used += 1
+        self.url_stack = [self.starting_url]
+        self.current_url = self.starting_url
+        self.current_depth = len(self.url_stack)
+        self.logger.info(
+            f"[RESEED] Regenerated starting_url "
+            f"({self.reseeds_used}/{MAX_RESEEDS}): {self.starting_url}")
+        return self.starting_url
 
     def _quick_perceive_and_think(self, url: str, iteration: int) -> Optional[Tuple[str, str, str, int]]:
         """Fetch content from URL and generate insights. Thread-safe for the
