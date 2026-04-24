@@ -169,7 +169,7 @@ Yes. Configs, judge rubrics, and evaluation scripts are in `caesar/config/` and 
 If you use Caesar in your research, please cite:
 
 ```bibtex
-@misc{liang2026caesardeepagenticweb,
+@misc{liang26caesar,
   title={Caesar: Deep Agentic Web Exploration for Creative Answer Synthesis}, 
   author={Jason Liang and Elliot Meyerson and Risto Miikkulainen},
   year={2026},
