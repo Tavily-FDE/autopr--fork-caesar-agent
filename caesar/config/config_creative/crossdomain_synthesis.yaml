@@ -26,8 +26,8 @@ CaesarAgent:
     model: gpt-5.2
     reasoning_effort: low
 
-  overwrite_role_file: config/custom_role/self_transcend_role_v3.txt
-  adapt_role_file:     config/custom_role/self_transcend_insights_v4.txt
+  # overwrite_role_file: config/custom_role/self_transcend_role_v3.txt
+  # adapt_role_file:     config/custom_role/self_transcend_insights_v4.txt
   adapt_role: True
   role_max_length: 400
 
