@@ -10,8 +10,8 @@
 
 <p align="center">
   <a href="#quickstart"><img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-blue"></a>
-  <a href="caesar/paper/caesar.pdf"><img alt="Paper" src="https://img.shields.io/badge/paper-PDF-red"></a>
-  <a href="https://doi.org/10.13140/RG.2.2.15118.22088"><img alt="DOI" src="https://img.shields.io/badge/DOI-10.13140/RG.2.2.15118.22088-blue"></a>
+  <a href="https://arxiv.org/abs/2604.20855"><img alt="Paper" src="https://img.shields.io/badge/paper-PDF-red"></a>
+  <a href="https://arxiv.org/abs/2604.20855"><img alt="arXiv" src="https://img.shields.io/badge/arXiv-2604.20855-b31b1b"></a>
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-green"></a>
   <a href="https://github.com/jasonzliang/caesar-agent/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/jasonzliang/caesar-agent"></a>
 </p>
@@ -20,7 +20,7 @@
 
 If you're looking for an **agentic RAG system that goes beyond retrieval** (graph-based exploration, adversarial verification, and multi-draft synthesis), this is it.
 
-> 📄 **Read the paper:** [*Caesar: Deep Agentic Web Exploration for Creative Answer Synthesis*](https://www.researchgate.net/publication/402554537_Caesar_Deep_Agentic_Web_Exploration_for_Creative_Answer_Synthesis) (Liang, Meyerson, Miikkulainen, 2026) · [DOI: 10.13140/RG.2.2.15118.22088](https://doi.org/10.13140/RG.2.2.15118.22088) · [PDF](caesar/paper/caesar.pdf)
+> 📄 **Read the paper:** [*Caesar: Deep Agentic Web Exploration for Creative Answer Synthesis*](https://arxiv.org/abs/2604.20855) (Liang, Meyerson, Miikkulainen, 2026) · [DOI: 10.48550/arXiv.2604.20855](https://doi.org/10.48550/arXiv.2604.20855) · [PDF](https://arxiv.org/abs/2604.20855)
 
 ## Quickstart
 
@@ -101,7 +101,7 @@ Evaluated with a blinded **3-model LLM-as-a-Judge panel** (Claude Sonnet 4.5, GP
 | Sonnet 4.5 Deep Research | 6.96 | 7.20 | 6.73 | 20.89 |
 | GPT-5.2 Deep Research | 5.02 | 6.02 | 4.36 | 15.40 |
 
-Mann–Whitney U, **p < 0.001** across all settings. Ablations confirm both graph exploration and the adversarial verifier loop are independently necessary. See the [paper](caesar/paper/caesar.pdf) for full methodology, exploration-budget ablation, and judge bias analysis.
+Mann–Whitney U, **p < 0.001** across all settings. Ablations confirm both graph exploration and the adversarial verifier loop are independently necessary. See the [paper](https://arxiv.org/abs/2604.20855) for full methodology, exploration-budget ablation, and judge bias analysis.
 
 ## Example Output
 
@@ -169,15 +169,14 @@ Yes. Configs, judge rubrics, and evaluation scripts are in `caesar/config/` and 
 If you use Caesar in your research, please cite:
 
 ```bibtex
-@techreport{liang26caesar,
-  title       = "Caesar: Deep Agentic Web Exploration for Creative Answer Synthesis",
-  author      = "Jason Liang and Elliot Meyerson and Risto Miikkulainen",
-  year        = 2026,
-  month       = mar,
-  institution = "Cognizant AI Lab",
-  number      = "2026-02",
-  url         = "https://www.researchgate.net/publication/402554537_Caesar_Deep_Agentic_Web_Exploration_for_Creative_Answer_Synthesis",
-  doi         = "10.13140/RG.2.2.15118.22088"
+@misc{liang2026caesardeepagenticweb,
+  title={Caesar: Deep Agentic Web Exploration for Creative Answer Synthesis}, 
+  author={Jason Liang and Elliot Meyerson and Risto Miikkulainen},
+  year={2026},
+  eprint={2604.20855},
+  archivePrefix={arXiv},
+  primaryClass={cs.IR},
+  url={https://arxiv.org/abs/2604.20855}, 
 }
 ```
 

@@ -376,7 +376,7 @@ CaesarAgent:
 
 ## Synthesis & Artifacts
 
-After exploration, Caesar synthesizes collected insights through the adversarial draft-refine-merge loop (Phase 2 of the [paper](paper/caesar.pdf)).
+After exploration, Caesar synthesizes collected insights through the adversarial draft-refine-merge loop (Phase 2 of the [paper](https://arxiv.org/abs/2604.20855)).
 
 ### Synthesis Modes
 

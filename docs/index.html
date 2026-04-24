@@ -69,9 +69,9 @@
     ],
     "datePublished": "2026-03",
     "publisher": {"@type": "Organization", "name": "Cognizant AI Lab"},
-    "identifier": {"@type": "PropertyValue", "propertyID": "DOI", "value": "10.13140/RG.2.2.15118.22088"},
-    "url": "https://www.researchgate.net/publication/402554537_Caesar_Deep_Agentic_Web_Exploration_for_Creative_Answer_Synthesis",
-    "sameAs": "https://doi.org/10.13140/RG.2.2.15118.22088",
+    "identifier": {"@type": "PropertyValue", "propertyID": "DOI", "value": "10.48550/arXiv.2604.20855"},
+    "url": "https://arxiv.org/abs/2604.20855",
+    "sameAs": "https://doi.org/10.48550/arXiv.2604.20855",
     "about": ["Autonomous AI agents", "Retrieval-augmented generation", "Knowledge graph reasoning", "Creative answer synthesis"],
     "abstract": "Caesar is an agentic LLM architecture designed to bridge the gap between information gathering and synthesis of new insights, leveraging a dynamic knowledge graph and adversarial draft refinement to foster associative reasoning across disparate concepts."
   }
@@ -174,8 +174,8 @@
     <p class="tagline"><strong>Autonomous AI Research Agent.</strong> Deep web exploration and creative answer synthesis. The open-source alternative to ChatGPT Deep Research and Perplexity.</p>
     <div class="badges">
       <a href="https://github.com/jasonzliang/caesar-agent"><img src="https://img.shields.io/badge/GitHub-caesar--agent-black?logo=github" alt="GitHub"></a>
-      <a href="https://doi.org/10.13140/RG.2.2.15118.22088"><img src="https://img.shields.io/badge/DOI-10.13140%2FRG.2.2.15118.22088-blue" alt="DOI"></a>
-      <a href="https://github.com/jasonzliang/caesar-agent/blob/main/caesar/paper/caesar.pdf"><img src="https://img.shields.io/badge/paper-PDF-red" alt="Paper"></a>
+      <a href="https://arxiv.org/abs/2604.20855"><img src="https://img.shields.io/badge/arXiv-2604.20855-b31b1b" alt="arXiv"></a>
+      <a href="https://arxiv.org/abs/2604.20855"><img src="https://img.shields.io/badge/paper-PDF-red" alt="Paper"></a>
       <a href="https://github.com/jasonzliang/caesar-agent/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="License"></a>
       <a href="https://github.com/jasonzliang/caesar-agent/releases/tag/0.3.1"><img src="https://img.shields.io/badge/release-0.3.1-brightgreen" alt="Release"></a>
     </div>
@@ -186,7 +186,7 @@
   <p><strong>Caesar</strong> is an open-source autonomous AI research agent that navigates the web, reasons over a dynamic knowledge graph, and synthesizes novel, grounded answers. In blinded LLM-as-a-Judge creativity evaluations, Caesar scored <strong>25.29 / 30</strong>, beating the runner-up (Gemini 3 Deep Research, 22.27) by <strong>3.02 points</strong>, and outscoring GPT-5.2 Deep Research (15.40) by nearly <strong>10 points</strong>. Statistically significant at <strong>p &lt; 0.001</strong>.</p>
 
   <div class="paper-callout">
-    📄 <strong>Read the paper:</strong> <a href="https://www.researchgate.net/publication/402554537_Caesar_Deep_Agentic_Web_Exploration_for_Creative_Answer_Synthesis"><em>Caesar: Deep Agentic Web Exploration for Creative Answer Synthesis</em></a> (Liang, Meyerson, Miikkulainen, 2026) &middot; <a href="https://doi.org/10.13140/RG.2.2.15118.22088">DOI: 10.13140/RG.2.2.15118.22088</a> &middot; <a href="https://github.com/jasonzliang/caesar-agent/blob/main/caesar/paper/caesar.pdf">PDF</a>
+    📄 <strong>Read the paper:</strong> <a href="https://arxiv.org/abs/2604.20855"><em>Caesar: Deep Agentic Web Exploration for Creative Answer Synthesis</em></a> (Liang, Meyerson, Miikkulainen, 2026) &middot; <a href="https://doi.org/10.48550/arXiv.2604.20855">DOI: 10.48550/arXiv.2604.20855</a> &middot; <a href="https://arxiv.org/abs/2604.20855">PDF</a>
   </div>
 
   <p>If you are looking for an <strong>agentic RAG system that goes beyond retrieval</strong> — with graph-based exploration, adversarial verification, and multi-draft synthesis — Caesar is for you.</p>
@@ -238,7 +238,7 @@ python run_agent.py config/config_preset/regular.yaml -q "your research question
     </tbody>
   </table>
 
-  <p>Mann–Whitney U, <strong>p &lt; 0.001</strong> across all settings. Ablations confirm both graph-based exploration and the adversarial verifier loop are independently necessary. See the <a href="https://github.com/jasonzliang/caesar-agent/blob/main/caesar/paper/caesar.pdf">paper</a> for full methodology, exploration-budget ablation, and judge bias analysis.</p>
+  <p>Mann–Whitney U, <strong>p &lt; 0.001</strong> across all settings. Ablations confirm both graph-based exploration and the adversarial verifier loop are independently necessary. See the <a href="https://arxiv.org/abs/2604.20855">paper</a> for full methodology, exploration-budget ablation, and judge bias analysis.</p>
 
   <h2 id="use-cases">Use Cases</h2>
   <p>Caesar shines on open-ended, creative, cross-disciplinary research, where retrieval alone will not work:</p>
@@ -278,12 +278,14 @@ python run_agent.py config/config_preset/regular.yaml -q "your research question
   <p>Yes. Configs, judge rubrics, and evaluation scripts are in <code>caesar/config/</code> and <code>caesar/analysis/</code>.</p>
 
   <h2 id="citation">Citation</h2>
-  <pre><code>@techreport{liang26caesar,
-  title       = "Caesar: Deep Agentic Web Exploration for Creative Answer Synthesis",
-  author      = "Jason Liang and Elliot Meyerson and Risto Miikkulainen",
-  year        = 2026, month = mar,
-  institution = "Cognizant AI Lab", number = "2026-02",
-  doi         = "10.13140/RG.2.2.15118.22088"
+  <pre><code>@misc{liang2026caesardeepagenticweb,
+  title={Caesar: Deep Agentic Web Exploration for Creative Answer Synthesis},
+  author={Jason Liang and Elliot Meyerson and Risto Miikkulainen},
+  year={2026},
+  eprint={2604.20855},
+  archivePrefix={arXiv},
+  primaryClass={cs.IR},
+  url={https://arxiv.org/abs/2604.20855},
 }</code></pre>
 
   </article>
@@ -291,8 +293,8 @@ python run_agent.py config/config_preset/regular.yaml -q "your research question
   <footer>
     <p>
       <a href="https://github.com/jasonzliang/caesar-agent">GitHub</a> &middot;
-      <a href="https://github.com/jasonzliang/caesar-agent/blob/main/caesar/paper/caesar.pdf">Paper</a> &middot;
-      <a href="https://doi.org/10.13140/RG.2.2.15118.22088">DOI</a> &middot;
+      <a href="https://arxiv.org/abs/2604.20855">Paper</a> &middot;
+      <a href="https://doi.org/10.48550/arXiv.2604.20855">DOI</a> &middot;
       <a href="https://github.com/jasonzliang/caesar-agent/issues">Issues</a> &middot;
       <a href="https://github.com/jasonzliang/caesar-agent/discussions">Discussions</a>
     </p>

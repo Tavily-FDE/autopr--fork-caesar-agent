@@ -40,7 +40,7 @@ dynamic = ["dependencies"]
 Homepage = "https://github.com/jasonzliang/caesar-agent"
 Repository = "https://github.com/jasonzliang/caesar-agent"
 Issues = "https://github.com/jasonzliang/caesar-agent/issues"
-Paper = "https://doi.org/10.13140/RG.2.2.15118.22088"
+Paper = "https://arxiv.org/abs/2604.20855"
 Changelog = "https://github.com/jasonzliang/caesar-agent/releases"
 
 [project.optional-dependencies]

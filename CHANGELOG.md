@@ -4,7 +4,7 @@ All notable changes to Caesar are documented in this file. Format follows [Keep 
 
 ## [0.3.0] — 2026-04-19
 
-Major release coinciding with the Caesar paper publication ([DOI: 10.13140/RG.2.2.15118.22088](https://doi.org/10.13140/RG.2.2.15118.22088)).
+Major release coinciding with the Caesar paper publication ([arXiv: 2604.20855](https://arxiv.org/abs/2604.20855)).
 
 ### Added
 
