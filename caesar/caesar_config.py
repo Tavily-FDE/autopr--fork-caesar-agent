@@ -40,6 +40,29 @@ REQUESTS_HEADERS = {
     'Sec-Fetch-User': '?1',
     'Upgrade-Insecure-Requests': '1',
 }
+# Baseline blocked domains: anti-bot gates, academic paywalls, and auth walls
+# These are always blocked; user config can add more via blocked_domains.
+BASELINE_BLOCKED_DOMAINS = [
+    # Anti-bot / aggressive rate-limiting
+    "scholar.google.com",
+    "scholar.google.co.uk",
+    "scholar.google.ca",
+    "ui.adsabs.harvard.edu",
+    # Academic paywalls (consistently fail without auth)
+    "sciencedirect.com",
+    "link.springer.com",
+    "onlinelibrary.wiley.com",
+    "jstor.org",
+    "academic.oup.com",
+    "journals.sagepub.com",
+    "cell.com",
+    "jneurosci.org",
+    "royalsocietypublishing.org",
+    "direct.mit.edu",
+    # Auth walls
+    "researchgate.net",
+    "academia.edu",
+]
 # Maximum number of citation sources per query during synthesis
 MAX_SYNTHESIS_QUERY_SOURCES = 5
 # Max QA pairs to keep in context during iterative synthesis
@@ -65,31 +88,8 @@ CAESAR_CONFIG = {
         "additional_starting_queries": 5,
         # Domains to allow exploration; empty list uses starting_url domain; use ["*"] to allow any
         "allowed_domains": [],
-        # Domains to block during exploration. Only enforced when allowed_domains resolves to ["*"]
-        # (i.e. no allow-list is in effect). Targets anti-bot gates, academic paywalls, and auth walls
-        # that empirically never succeed without institutional access.
-        "blocked_domains": [
-            # Anti-bot / aggressive rate-limiting
-            "scholar.google.com",
-            "scholar.google.co.uk",
-            "scholar.google.ca",
-            "ui.adsabs.harvard.edu",
-            # Academic paywalls (consistently fail without auth)
-            "sciencedirect.com",
-            "link.springer.com",
-            "onlinelibrary.wiley.com",
-            "jstor.org",
-            "academic.oup.com",
-            "journals.sagepub.com",
-            "cell.com",
-            "jneurosci.org",
-            "royalsocietypublishing.org",
-            "frontiersin.org",
-            "direct.mit.edu",
-            # Auth walls
-            "researchgate.net",
-            "academia.edu",
-        ],
+        # Additional domains to block (merged with BASELINE_BLOCKED_DOMAINS at runtime)
+        "blocked_domains": [],
         # Generate visual graph representations (requires pygraphviz)
         "draw_graph": False,
         # Save exploration graph every N iterations

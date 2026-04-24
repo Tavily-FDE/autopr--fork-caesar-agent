@@ -29,7 +29,7 @@ from rome.kb_client import ChromaClientManager
 
 from .artifact_synthesis import ArtifactSynthesizer
 from .brave_search import BraveSearch
-from .caesar_config import MAX_NUM_LINKS, MAX_NUM_VISITED_LINKS, NEIGHBORHOOD_DISTANCE, MAX_NUM_NEIGHBORS, MAX_NUM_ANCESTORS, MAX_TEXT_LENGTH, REQUESTS_TIMEOUT, REQUESTS_HEADERS, CAESAR_CONFIG
+from .caesar_config import MAX_NUM_LINKS, MAX_NUM_VISITED_LINKS, NEIGHBORHOOD_DISTANCE, MAX_NUM_NEIGHBORS, MAX_NUM_ANCESTORS, MAX_TEXT_LENGTH, REQUESTS_TIMEOUT, REQUESTS_HEADERS, BASELINE_BLOCKED_DOMAINS, CAESAR_CONFIG
 
 
 class CaesarAgent(BaseAgent):
@@ -429,9 +429,11 @@ IMPORATNT: Your response must start with "Your role:" followed by the adapted ro
     def _is_allowed_url(self, url: str) -> bool:
         """Check if URL is within allowed domains, and not in blocked domains when no allow-list is in effect"""
         parsed = urlparse(url)
+        # Always check baseline + user-configured blocked domains
+        all_blocked = BASELINE_BLOCKED_DOMAINS + (self.blocked_domains or [])
+        if any(d in parsed.netloc for d in all_blocked):
+            return False
         if self.allow_all_domains:
-            if self.blocked_domains and any(d in parsed.netloc for d in self.blocked_domains):
-                return False
             return True
         return any(domain in parsed.netloc for domain in self.allowed_domains)
 
