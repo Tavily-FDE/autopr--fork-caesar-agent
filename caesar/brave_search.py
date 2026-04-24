@@ -124,21 +124,26 @@ class BraveSearch:
         return shortened
 
     def _generate_filename(self, query) -> str:
-        """Generate filename from query and timestamp"""
+        """Generate filename from query. Hash derives from the full query list
+        so distinct query sets produce distinct filenames; display prefix
+        still uses query[0] for readability."""
         # Sanitize query for filename (remove special chars, limit length)
         if type(query) is list and len(query) > 1:
-            query = f"multi-query-{len(query)}_{query[0]}"
+            display_query = f"multi-query-{len(query)}_{query[0]}"
+            hash_input = "\n".join(query)
         elif type(query) is list and len(query) == 1:
-            query = query[0]
-        self.logger.assert_true(type(query) is str, "Query must be string or list")
+            display_query = query[0]
+            hash_input = query[0]
+        else:
+            display_query = query
+            hash_input = query
+        self.logger.assert_true(type(display_query) is str, "Query must be string or list")
 
-        safe_query = re.sub(r'[^\w\s-]', '', query)
+        safe_query = re.sub(r'[^\w\s-]', '', display_query)
         safe_query = re.sub(r'[-\s]+', '-', safe_query)
         safe_query = safe_query[:SHORT_SUMMARY_LEN]  # Limit length
 
-        # Add timestamp/hash for uniqueness
-        # timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        query_hash = hash_string(query)[:8]
+        query_hash = hash_string(hash_input)[:8]
 
         return f"{safe_query}_{query_hash}.html"
 
