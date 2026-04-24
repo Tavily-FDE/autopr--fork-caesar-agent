@@ -121,16 +121,34 @@ You navigate through information space systematically yet creatively, always wit
         if self.allow_all_domains:
             self.logger.info("Wildcard '*' detected - allowing ALL domains")
 
-    def _setup_brave_search(self) -> None:
+    def _setup_brave_search(self, use_cache: bool = True) -> bool:
         """Generate (or regenerate) the starting_url via a fresh Brave search
-        over LLM-generated queries. Safe to call multiple times."""
+        over LLM-generated queries. Safe to call multiple times. Pass
+        use_cache=False to bypass the cached-html short-circuit (used by
+        the reseed path to force fresh results). Returns True if starting_url
+        was (re)set, False if the call was a no-op early return."""
         if not hasattr(self, 'web_searches_used'):
             self.web_searches_used = 0
         if not self.starting_query or self.max_iterations == 0:
-            return
+            return False
 
         old_starting_url = self.starting_url
         search_engine = BraveSearch(agent=self, config=self.config.get("BraveSearch", {}))
+
+        # Cache filename depends only on starting_query and query count (via
+        # the "multi-query-N_" prefix), not on the additional query *contents*,
+        # so probe the cache with the expected count and skip chat_completion
+        # on a hit. On miss we fall through to the full search path.
+        if use_cache:
+            expected_queries = [self.starting_query] + [''] * self.additional_starting_queries
+            cached = search_engine.is_cached(expected_queries)
+            if cached:
+                self.starting_url = cached
+                # Count the original (cached) queries against the budget, as
+                # the pre-probe code path did on cache hit inside search_and_save.
+                self.web_searches_used += len(expected_queries)
+                self.logger.info(f"Overwriting existing starting_url ({old_starting_url}) with cached search results: {self.starting_url}")
+                return True
 
         # Generate additional queries if requested
         queries = [self.starting_query]
@@ -165,9 +183,10 @@ Respond with valid JSON only:
                 self.logger.error(f"Failed to generate additional queries: {e}")
 
         # Execute search with all queries
-        self.starting_url = search_engine.search_and_save(queries)
+        self.starting_url = search_engine.search_and_save(queries, use_cache=use_cache)
         self.web_searches_used += len(queries)
         self.logger.info(f"Overwriting existing starting_url ({old_starting_url}) with query search results: {self.starting_url}")
+        return True
 
     def _setup_knowledge_base(self) -> None:
         """Setup knowledge base"""
@@ -1129,13 +1148,13 @@ Your response must be valid JSON only, nothing else."""
 
         old_url = self.starting_url
         try:
-            self._setup_brave_search()
+            ran = self._setup_brave_search(use_cache=False)
         except Exception as e:
             self.logger.error(f"[RESEED] Brave search failed: {e}")
             self.starting_url = old_url
             return None
 
-        if not self.starting_url or self.starting_url == old_url:
+        if not ran or not self.starting_url:
             self.starting_url = old_url
             return None
 

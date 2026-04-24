@@ -124,31 +124,35 @@ class BraveSearch:
         return shortened
 
     def _generate_filename(self, query) -> str:
-        """Generate filename from query. Hash derives from the full query list
-        so distinct query sets produce distinct filenames; display prefix
-        still uses query[0] for readability."""
+        """Generate filename from query and timestamp"""
         # Sanitize query for filename (remove special chars, limit length)
         if type(query) is list and len(query) > 1:
-            display_query = f"multi-query-{len(query)}_{query[0]}"
-            hash_input = "\n".join(query)
+            query = f"multi-query-{len(query)}_{query[0]}"
         elif type(query) is list and len(query) == 1:
-            display_query = query[0]
-            hash_input = query[0]
-        else:
-            display_query = query
-            hash_input = query
-        self.logger.assert_true(type(display_query) is str, "Query must be string or list")
+            query = query[0]
+        self.logger.assert_true(type(query) is str, "Query must be string or list")
 
-        safe_query = re.sub(r'[^\w\s-]', '', display_query)
+        safe_query = re.sub(r'[^\w\s-]', '', query)
         safe_query = re.sub(r'[-\s]+', '-', safe_query)
         safe_query = safe_query[:SHORT_SUMMARY_LEN]  # Limit length
 
-        query_hash = hash_string(hash_input)[:8]
+        # Add timestamp/hash for uniqueness
+        # timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        query_hash = hash_string(query)[:8]
 
         return f"{safe_query}_{query_hash}.html"
 
-    def search_and_save(self, queries: Union[str, List[str]]) -> str:
-        """Execute search with retries and return local file URL"""
+    def is_cached(self, queries: Union[str, List[str]]) -> Optional[str]:
+        """Return file:// URL of the cached HTML if it exists, else None.
+        Lightweight probe — does not execute a search."""
+        filename = self._generate_filename(queries)
+        html_file = os.path.abspath(os.path.join(self.output_dir, filename))
+        return f"file://{html_file}" if os.path.exists(html_file) else None
+
+    def search_and_save(self, queries: Union[str, List[str]], use_cache: bool = True) -> str:
+        """Execute search with retries and return local file URL.
+        When use_cache=False, bypass the cached-html short-circuit so the
+        search is re-run and the file is overwritten."""
         # Normalize to list
         query_list = [queries] if isinstance(queries, str) else queries
         self.logger.debug(f"Brave search queries: {query_list}")
@@ -156,7 +160,7 @@ class BraveSearch:
         # Setup file name and check cached file
         filename = self._generate_filename(queries)
         html_file = os.path.abspath(os.path.join(self.output_dir, filename))
-        if os.path.exists(html_file):
+        if use_cache and os.path.exists(html_file):
             self.logger.debug(f"Using cached search results html file: {html_file}")
             return f"file://{html_file}"
 
