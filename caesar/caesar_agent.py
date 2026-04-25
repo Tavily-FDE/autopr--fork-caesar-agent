@@ -1,35 +1,25 @@
 """Caesar Agent - Web exploration agent with graph-based navigation"""
-from collections import Counter
 import concurrent.futures
 import copy
-from datetime import datetime
-import gzip
-import io
-import json
 import os
-# import requests
-import pprint
 import sys
 import time
 from typing import Dict, List, Optional, Tuple
-from urllib.parse import urljoin, urlparse
+from urllib.parse import urlparse
 
-from bs4 import BeautifulSoup
-from curl_cffi import requests
 import networkx as nx
-import numpy as np
-from PyPDF2 import PdfReader
-import trafilatura
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from rome.base_agent import BaseAgent
-from rome.config import set_attributes_from_config, DEFAULT_CONFIG, SHORT_SUMMARY_LEN, SUMMARY_LENGTH, LONG_SUMMARY_LEN, LONGER_SUMMARY_LEN, LONGEST_SUMMARY_LEN
+from rome.config import set_attributes_from_config, DEFAULT_CONFIG, SHORT_SUMMARY_LEN, SUMMARY_LENGTH
 from rome.logger import get_logger
 from rome.kb_client import ChromaClientManager
 
 from .artifact_synthesis import ArtifactSynthesizer
 from .brave_search import BraveSearch
-from .caesar_config import MAX_NUM_LINKS, MAX_NUM_VISITED_LINKS, NEIGHBORHOOD_DISTANCE, MAX_NUM_NEIGHBORS, MAX_NUM_ANCESTORS, MAX_TEXT_LENGTH, REQUESTS_TIMEOUT, REQUESTS_HEADERS, BASELINE_BLOCKED_DOMAINS, MAX_RESEEDS, CAESAR_CONFIG
+from .checkpoint import CheckpointManager
+from .web_explorer import WebExplorer
+from .caesar_config import NEIGHBORHOOD_DISTANCE, MAX_NUM_NEIGHBORS, MAX_NUM_ANCESTORS, MAX_RESEEDS, CAESAR_CONFIG
 
 
 class CaesarAgent(BaseAgent):
@@ -52,9 +42,11 @@ class CaesarAgent(BaseAgent):
         self._setup_knowledge_base()
         self._setup_brave_search()
         self._setup_synthesizer()
+        self.web_explorer = WebExplorer(agent=self)
+        self.checkpoint_manager = CheckpointManager(agent=self)
 
         self._setup_exploration_state()
-        if self._load_checkpoint():
+        if self.checkpoint_manager.load():
             self.logger.info("Resumed from checkpoint")
         else:
             self._update_role()
@@ -211,8 +203,8 @@ Respond with valid JSON only:
 
             # Fetch and extract content
             self.logger.info(f"[ADAPT ROLE] Analyzing {self.starting_url}")
-            html = self._fetch_html(self.starting_url)
-            content = self._extract_text_from_html(html) if html else ""
+            html = self.web_explorer.fetch_html(self.starting_url)
+            content = self.web_explorer.extract_text_from_html(html) if html else ""
             if not content: return
 
             # Load insights if available
@@ -329,268 +321,18 @@ IMPORATNT: Your response must start with "Your role:" followed by the adapted ro
 
         self.logger.info(f"{'='*80}")
 
-    def _get_checkpoint_path(self) -> str:
-        """Get checkpoint file path"""
-        return os.path.join(self.get_log_dir(), f"{self.get_id()}.checkpoint.json")
-
-    def _save_checkpoint(self, iteration: int) -> None:
-        """Save exploration state with optional graph data"""
-        try:
-            if not self.url_stack:
-                error_msg = f"Cannot save checkpoint on iteration {iteration}: empty url_stack"
-                raise RuntimeError(error_msg)
-
-            checkpoint_data = {
-                'role': self.role,
-                'iteration': iteration,
-                'current_url': self.current_url,
-                'current_depth': self.current_depth,
-                'url_stack': self.url_stack,
-                'failed_urls': list(self.failed_urls),
-                'visited_urls': self.visited_urls,
-                'web_searches_used': self.web_searches_used,
-                'reseeds_used': self.reseeds_used,
-                'traversal_history': self.traversal_history,
-                'graph': nx.node_link_data(self.graph, edges="edges"),
-                'config': {
-                    'starting_url': self.starting_url,
-                    'starting_query': self.starting_query,
-                    'allowed_domains': self.allowed_domains,
-                    'max_iterations': self.max_iterations,
-                    'max_depth': self.max_depth,
-                },
-                'timestamp': datetime.now().isoformat(),
-                'cost': {
-                    'accumulated_cost': self.llm_handler.accumulated_cost,
-                    'call_count': self.llm_handler.call_count,
-                    'sessions': self.session_costs + [{
-                        'session_cost': self.llm_handler.accumulated_cost - self.session_start_cost,
-                        'session_calls': self.llm_handler.call_count - self.session_start_calls,
-                        'timestamp': datetime.now().isoformat(),
-                    }],
-                },
-            }
-
-            # Save checkpoint
-            with open(self._get_checkpoint_path(), 'w', encoding='utf-8') as f:
-                json.dump(checkpoint_data, f, indent=4, ensure_ascii=False)
-            self.logger.info(f"Checkpoint saved on iteration {iteration}")
-
-            # Save separate graph file if at interval
-            if iteration % self.save_graph_interval == 0 or iteration == self.max_iterations:
-                knowledge_graph = checkpoint_data['graph']
-                knowledge_graph['iteration'] = iteration
-                knowledge_graph['starting_url'] = self.starting_url
-                with gzip.open(os.path.join(self.get_repo(),
-                    f"{self.get_id()}.graph_iter{iteration}.json.gz"), 'wt', encoding='utf-8') as f:
-                    json.dump(knowledge_graph, f, indent=4, ensure_ascii=False)
-                self.logger.info(f"Knowledge graph saved on iteration {iteration}")
-
-        except Exception as e:
-            self.logger.error(f"Failed to save checkpoint on iteration {iteration}: {e}")
-
-    def _load_checkpoint(self) -> bool:
-        """Load exploration state from checkpoint"""
-        checkpoint_path = self._get_checkpoint_path()
-        if not os.path.exists(checkpoint_path):
-            return False
-
-        try:
-            with open(checkpoint_path, 'r', encoding='utf-8') as f:
-                data = json.load(f)
-
-            # Check config changes
-            config = data.get('config', {})
-            if config.get('starting_query') != self.starting_query:
-                self.logger.error(f"Checkpoint starting_query mismatch: '{config.get('starting_query')}' vs '{self.starting_query}'")
-            if config.get('starting_url') != self.starting_url:
-                self.logger.error(f"Checkpoint starting_url mismatch")
-            if config.get('allowed_domains') != self.allowed_domains:
-                self.logger.error(f"Checkpoint allowed_domains mismatch: {config.get('allowed_domains')} vs {self.allowed_domains}")
-
-            # Restore state
-            self.current_iteration = data.get('iteration', self.current_iteration)
-            self.current_depth = len(self.url_stack)
-            self.current_url = self.url_stack[-1]
-
-            self.web_searches_used = data.get('web_searches_used', self.web_searches_used)
-            self.reseeds_used = data.get('reseeds_used', self.reseeds_used)
-            self.traversal_history = data.get('traversal_history', self.traversal_history)
-            self.visited_urls = data.get('visited_urls', self.visited_urls)
-            self.url_stack = data.get('url_stack', self.url_stack)
-            if not self.url_stack:
-                self.logger.error("Invalid checkpoint: empty url_stack")
-                return False
-            # Disabled due to having separating loading mechanism or not necessary
-            # self.failed_urls = set(data.get('failed_urls', self.failed_urls))
-
-            # Restore graph inline
-            self.graph = nx.node_link_graph(data.get('graph', self.graph), edges="edges")
-
-            # Restore accumulated cost from checkpoint
-            cost_data = data.get('cost', {})
-            self.llm_handler.accumulated_cost = cost_data.get('accumulated_cost', 0.0)
-            self.llm_handler.call_count = cost_data.get('call_count', 0)
-            self.session_costs = cost_data.get('sessions', [])
-            self.session_start_cost = self.llm_handler.accumulated_cost
-            self.session_start_calls = self.llm_handler.call_count
-
-            # Restore role from checkpoint if enabled
-            if self.load_saved_role:
-                self.role = data.get('role', self.role)
-            else:
-                self._update_role()
-
-            self.logger.info(f"Checkpoint loaded from {data.get('timestamp')}")
-            return True
-
-        except Exception as e:
-            self.logger.error(f"Failed to load checkpoint: {e}")
-            return False
-
-    def _is_allowed_url(self, url: str) -> bool:
-        """Check if URL is within allowed domains, and not in blocked domains when no allow-list is in effect"""
-        parsed = urlparse(url)
-        # Always check baseline + user-configured blocked domains
-        all_blocked = BASELINE_BLOCKED_DOMAINS + (self.blocked_domains or [])
-        if any(d in parsed.netloc for d in all_blocked):
-            return False
-        if self.allow_all_domains:
-            return True
-        return any(domain in parsed.netloc for domain in self.allowed_domains)
-
-    def _compute_nav_headers(self, url: str, referer_url: Optional[str] = None) -> Dict[str, str]:
-        """Compute Referer + Sec-Fetch-Site based on the previous URL.
-
-        If referer_url is given, use it (for parallel callers that know the
-        logical previous URL). Otherwise fall back to self._last_fetched_url.
-
-        First fetch: simulate arriving from Google.
-        Same host as previous: same-origin navigation.
-        Different host: cross-site navigation (also used for same-site —
-        we under-report rather than risk a wrong same-origin label).
-        """
-        prev = referer_url if referer_url is not None else getattr(self, '_last_fetched_url', None)
-        if not prev:
-            return {'Referer': 'https://www.google.com/', 'Sec-Fetch-Site': 'cross-site'}
-        prev_host = urlparse(prev).netloc
-        curr_host = urlparse(url).netloc
-        site = 'same-origin' if prev_host and prev_host == curr_host else 'cross-site'
-        return {'Referer': prev, 'Sec-Fetch-Site': site}
-
-    def _fetch_html(self, url: str, referer_url: Optional[str] = None) -> Optional[str]:
-        """Fetch HTML or PDF content from URL or local file.
-
-        referer_url: optional explicit Referer. Set by parallel callers to
-        avoid racing on self._last_fetched_url. When provided, shared state
-        is NOT updated (this request isn't part of the sequential navigation).
-        """
-        try:
-            # Local file handling
-            if url.startswith('file://'):
-                file_path = url[7:]
-                if file_path.lower().endswith('.pdf'):
-                    with open(file_path, 'rb') as f:
-                        text = '\n\n'.join(page.extract_text() for page in PdfReader(f).pages)
-                    return f"<html><body><div>{text}</div></body></html>"
-                with open(file_path, 'r', encoding='utf-8') as f:
-                    return f.read()
-
-            # Remote URL handling — merge static headers with per-request nav headers
-            headers = {**REQUESTS_HEADERS, **self._compute_nav_headers(url, referer_url)}
-            response = requests.get(
-                url,
-                impersonate="chrome",  # Matches a modern Chrome browser
-                timeout=REQUESTS_TIMEOUT,
-                headers=headers,
-                allow_redirects=True
-            )
-            response.raise_for_status()
-            if referer_url is None:
-                self._last_fetched_url = url
-
-            # PDF detection and extraction
-            is_pdf = ('application/pdf' in response.headers.get('content-type', '').lower() or
-                      response.content[:4] == b'%PDF')
-            if is_pdf:
-                text = '\n\n'.join(page.extract_text()
-                                  for page in PdfReader(io.BytesIO(response.content)).pages)
-                return f"<html><body><div>{text}</div></body></html>"
-
-            return response.text
-
-        except Exception as e:
-            self.logger.error(f"Fetch failed for {url}: {e}")
-            return None
-
-    def _extract_links(self, html: str, base_url: str) -> List[Tuple[str, str]]:
-        """Extract links with anchor text"""
-        try:
-            soup = BeautifulSoup(html, 'html.parser')
-        except Exception:
-            return []
-
-        links = []
-        seen = set()
-        base_parsed = urlparse(base_url)
-        base_path = f"{base_parsed.scheme}://{base_parsed.netloc}{base_parsed.path}"
-
-        for a in soup.find_all('a', href=True):
-            try:
-                url = urljoin(base_url, a['href'])
-            except Exception:
-                continue
-
-            if not self.same_page_links:
-                parsed = urlparse(url)
-                url_without_fragment = f"{parsed.scheme}://{parsed.netloc}{parsed.path}"
-                if url_without_fragment == base_path:
-                    continue
-
-            text = a.get_text(strip=True)[:LONGER_SUMMARY_LEN] or "[no text]"
-
-            if url not in seen and \
-                self._is_allowed_url(url) and \
-                url not in self.failed_urls and \
-                self.visited_urls.get(url, 0) <= self.max_allowed_revisits and \
-                url.startswith('http'):
-                links.append((url, text))
-                seen.add(url)
-
-        return links
-
-    def _extract_text_from_html(self, html: str, max_length: int = MAX_TEXT_LENGTH) -> str:
-        """Extract clean text content from HTML using trafilatura for robust boilerplate removal"""
-        try:
-            text = trafilatura.extract(
-                html,
-                include_comments=False,
-                include_tables=True,
-                no_fallback=False,
-                favor_recall=True,
-            )
-            if not text:
-                soup = BeautifulSoup(html, 'html.parser')
-                for tag in soup(["script", "style"]):
-                    tag.decompose()
-                text = soup.get_text(separator=' ', strip=True)
-            return ' '.join(text.split())[:max_length]
-        except Exception as e:
-            self.logger.error(f"HTML text extraction failed: {e}")
-            return ""
-
     def perceive(self) -> Tuple[str, List[Tuple[str, str]]]:
         """Phase 1: Extract content and links from current page"""
         self.logger.info(f"[PERCEIVE] {self.current_url}")
 
         try:
-            html = self._fetch_html(self.current_url)
+            html = self.web_explorer.fetch_html(self.current_url)
             if not html:
                 self.failed_urls.add(self.current_url)
                 return "", []
 
-            text = self._extract_text_from_html(html)
-            links = self._extract_links(html, self.current_url)
+            text = self.web_explorer.extract_text_from_html(html)
+            links = self.web_explorer.extract_links(html, self.current_url)
             return text, links
 
         except Exception as e:
@@ -803,240 +545,6 @@ Depending on the complexity of the content, provide anywhere from 1 to 6 concise
         """Get url to parent page"""
         return self.url_stack[-2] if len(self.url_stack) > 1 else None
 
-    def _determine_exploration_strategy(self, kb_context, memory_context) -> Dict:
-        """Chooses best exploration strategy based on current knowledge and memory"""
-        if self.web_searches_used < self.max_web_searches:
-            web_search_option = f"\n4. **WEB_SEARCH** relevant topics to address current exploration insights (remaining uses: {self.max_web_searches - self.web_searches_used}/{self.max_web_searches})"
-        else:
-            web_search_option = f"\n4. **WEB_SEARCH** (do NOT pick, no uses remaining)"
-
-        query_task = f' that bests answers the starting query: {self.starting_query}' if self.starting_query else '.'
-        prompt = f"""Based on accumulated knowledge and navigation patterns, determine the optimal exploration strategy{query_task}
-
-CURRENT EXPLORATION CONTEXT:
-- Current iteration: {self.current_iteration}/{self.max_iterations}
-- Current depth: {self.current_depth}/{self.max_depth}
-- Current page: {self.current_url}
-- Web pages visited: {len(self.visited_urls)}
-- Average visits per page: {float(np.mean(list(self.visited_urls.values())))}
-
-CURRENT EXPLORATION INSIGHTS:
-{kb_context if kb_context else "No exploration insights available."}
-
-HISTORICAL NAVIGATION PATTERNS:
-{memory_context if memory_context else "No exploration history available."}
-
-Analyze whether the agent should:
-1. **REVISIT** previously visited pages to deepen understanding of relevant known areas
-2. **EXPLORE** new un-visited pages to discover novel information or knowledge
-3. **BACKTRACK** to the immediate previously visited page to try alternative paths{web_search_option}
-
-Consider:
-- Knowledge gaps vs areas of saturation
-- Depth of current exploration branch
-- Success patterns from previous decisions
-- Risk/reward of new exploration vs consolidation
-
-IMPORTANT: Only select WEB_SEARCH if exploration has stagnated and there are still uses remaining. The less uses remaining, the most sparingly WEB_SEARCH should be used.
-IMPORTANT: Use your role as a guide on how to respond!
-
-Respond with a JSON object in this exact format:
-{{
-    "action": "choose one action from EXPLORE, REVISIT, BACKTRACK, or WEB_SEARCH",
-    "reasoning": "strategic recommendation of exploration strategy in 2-3 sentences",
-    "search_query": "short query to find relevant topics or N/A if not WEB_SEARCH"
-}}"""
-
-        try:
-            response = self.chat_completion(prompt,
-                override_config=self.exploration_llm_config,
-                response_format={"type": "json_object"})
-            data = self.parse_json_response(response)
-            if not data or "action" not in data or "reasoning" not in data or \
-                "search_query" not in data:
-                raise ValueError("Missing required keys in response")
-            return data
-        except Exception as e:
-            self.logger.error(f"Exploration strategy determination failed: {e}")
-            return ""
-
-    def _get_web_search_links(self, query: str) -> List[Tuple[str, str]]:
-        """Execute web search and return links"""
-        if self.web_searches_used >= self.max_web_searches:
-            self.logger.error(f"Web search limit reached during exploration: {self.max_web_searches}")
-            return []
-
-        try:
-            search_engine = BraveSearch(agent=self, config=self.config.get("BraveSearch", {}))
-            search_results_url = search_engine.search_and_save([query])
-            self.web_searches_used += 1
-
-            html = self._fetch_html(search_results_url)
-            if not html: return []
-
-            links = self._extract_links(html, search_results_url)
-            self.logger.info(f"Web search '{query}' returned {len(links)} links")
-            return links
-
-        except Exception as e:
-            self.logger.error(f"Web search during exploration failed for '{query}': {e}")
-            return []
-
-    def _format_link_options(self, links: List[Tuple[str, str]]) -> Tuple[List[str], List[str]]:
-        """Format links into display options, returns (link_options, url_map)"""
-        link_options, url_map = [], []
-
-        if self.fancy_link_display:
-            parent_url = self._get_parent_url()
-            visited_links = [(url, text, self.visited_urls.get(url, 0))
-                             for url, text in links
-                             if url in self.visited_urls and url != self.current_url]
-            new_links = [(url, text)
-                         for url, text in links
-                         if url not in self.visited_urls and url != self.current_url]
-
-            link_options.extend([
-                "- INITIAL STARTING LINK -",
-                f"1. [Back to starting LINK] ({self.visited_urls.get(self.starting_url, 0)} visits) {self.starting_url}"
-            ])
-            url_map.append(self.starting_url)
-
-            if parent_url:
-                link_options.extend([
-                    "\n- IMMEDIATE PREVIOUS LINK -",
-                    f"2. [Back to previous link] ({self.visited_urls.get(parent_url, 0)} visits) {parent_url}"
-                ])
-                url_map.append(parent_url)
-
-            if visited_links:
-                link_options.append("\n- PREVIOUSLY VISITED LINKS -")
-                for url, text, visit_count in visited_links[:MAX_NUM_VISITED_LINKS]:
-                    link_options.append(f"{len(url_map)+1}. [{text}] ({visit_count} visits) {url}")
-                    url_map.append(url)
-
-            if new_links:
-                link_options.append("\n- NEW UNEXPLORED LINKS -")
-                for url, text in new_links[:MAX_NUM_LINKS]:
-                    link_options.append(f"{len(url_map)+1}. [{text}] {url}")
-                    url_map.append(url)
-        else:
-            for url, text in links[:MAX_NUM_LINKS]:
-                if url == self.current_url:
-                    continue
-                visit_count = self.visited_urls.get(url, 0)
-                visit_info = f" ({visit_count} visits so far) " if visit_count else " "
-                link_options.append(f"{len(url_map)+1}. [{text}]{visit_info}{url}")
-                url_map.append(url)
-
-        return link_options, url_map
-
-    def _recall_navigation_history(self, kb_context: str = None, num_kb_terms: int = 5) -> str:
-        """Recall navigation history with optional context awareness"""
-        # Base navigation query
-        base_query = "visited domains pages backtracked repeated"
-
-        # If kb_context exists and is substantial, enhance query
-        if kb_context:
-            # Extract and count key terms
-            words = kb_context.lower().split()
-            stop_words = {'the', 'a', 'an', 'and', 'or', 'is', 'are', 'was', 'were',
-                          'this', 'that', 'with', 'from', 'about', 'has', 'have'}
-
-            # Filter and clean words
-            filtered_words = [w.strip('.,!?:;') for w in words
-                             if len(w) > 5 and w not in stop_words]
-
-            # Count frequency and get top 5
-            word_counts = Counter(filtered_words)
-            key_terms = [term for term, count in word_counts.most_common(num_kb_terms)]
-
-            if key_terms:
-                # Append up to 5 key terms to base query
-                enhanced_query = f"{base_query} {' '.join(key_terms)}"
-                return self.recall(enhanced_query)
-
-        # TODO: Use agent memory's summarize_past instead of recall
-        # Default is just navigation query
-        return self.recall(base_query)
-
-    def _select_next_link(self, links: List[Tuple[str, str]]) -> Tuple[Optional[str], str]:
-        """Use LLM to select best link, returns (url, reason)"""
-        kb_context = memory_context = explore_strategy = ""
-        try:
-            # TODO: Replace with Qdrant or SummaryIndex?
-            if self.starting_query:
-                kb_context = self.kb_manager.query(f"In order to answer this query ({self.starting_query}), what should we explore next?")
-            else:
-                kb_context = self.kb_manager.query("What patterns, gaps, or questions have emerged from our knowledge? What should we explore next?")
-
-            # memory_context = self.recall(
-            #     f"What webpages have I frequently visited and has exploration stagnated? What navigation patterns have emerged in relation to the following insights:\n{kb_context}")
-            memory_context = self._recall_navigation_history(kb_context)
-
-            if self.use_explore_strategy:
-                strat = self._determine_exploration_strategy(kb_context, memory_context)
-                if strat['action'] == "WEB_SEARCH":
-                    explore_strategy = ""
-                    web_search_links = self._get_web_search_links(strat['search_query'])
-                    if web_search_links: links = web_search_links
-                else:
-                    explore_strategy = f"{strat['reasoning']}"
-
-        except Exception as e:
-            self.logger.error(f"KB/memory/explore for link selection failed: {e}")
-
-        link_options, url_map = self._format_link_options(links)
-
-        prompt = f"""You are selecting the next webpage link to explore
-
-CURRENT EXPLORATION CONTEXT:
-- Current iteration: {self.current_iteration}/{self.max_iterations}
-- Current depth: {self.current_depth}/{self.max_depth}
-- Web pages visited: {len(self.visited_urls)}
-- Average visits per page: {float(np.mean(list(self.visited_urls.values())))}
-- Current URL: {self.current_url}
-
-CURRENT EXPLORATION INSIGHTS:
-{kb_context if kb_context else "No exploration insights available."}
-
-HISTORICAL EXPLORATION PATTERNS:
-{memory_context if memory_context else "No exploration history available."}
-
-EXPLORATION STRATEGY:
-{explore_strategy if explore_strategy else "No exploration strategy available"}
-
-AVAILABLE PATHS FORWARD:
-{'\n'.join(link_options)}
-
-TASK: Based on current exploration context/insights, historical exploration patterns, and exploration strategy, which page link is the most interesting, deepens understanding, and offers the most promising direction to explore?
-
-IMPORTANT: Use your role as a guide on how to respond!
-
-Respond with a JSON object in this exact format:
-{{
-    "choice": <number from 1 to {len(url_map)}>,
-    "reason": "<brief explanation of why this path is promising>"
-}}
-
-Your response must be valid JSON only, nothing else."""
-
-        try:
-            response = self.chat_completion(
-                prompt,
-                override_config=self.exploration_llm_config,
-                response_format={"type": "json_object"}
-            )
-            decision = self.parse_json_response(response)
-            if decision and 'choice' in decision:
-                choice_num = max(0, min(int(decision['choice']) - 1, len(url_map) - 1))
-                url = url_map[choice_num]
-                reason = decision.get('reason', 'No reason provided')
-                return url, reason
-        except Exception as e:
-            self.logger.error(f"LLM decision failed: {e}")
-
-        return url_map[0] if url_map else None, "Fallback due to error"
-
     def act(self, links: List[Tuple[str, str]]) -> Optional[str]:
         """Phase 3: Choose next URL based on accumulated knowledge"""
         if not links and len(self.url_stack) == 1:
@@ -1048,7 +556,7 @@ Your response must be valid JSON only, nothing else."""
         if self.current_depth > self.max_depth or not links:
             self._backtrack(); return self.current_url
 
-        next_url, reason = self._select_next_link(links)
+        next_url, reason = self.web_explorer.select_next_link(links)
         self.logger.info(f"[ACT] Selected link: {next_url}")
         self.logger.info(f"Reason: {reason}")
 
@@ -1171,12 +679,12 @@ Your response must be valid JSON only, nothing else."""
         try:
             # Parallel workers all navigate from the search results page —
             # pass it explicitly to avoid racing on self._last_fetched_url.
-            html = self._fetch_html(url, referer_url=self.starting_url)
+            html = self.web_explorer.fetch_html(url, referer_url=self.starting_url)
             if not html:
                 self.failed_urls.add(url)
                 return None
 
-            text = self._extract_text_from_html(html)
+            text = self.web_explorer.extract_text_from_html(html)
             if not text:
                 return None
             if not self.quick_explore_insights:
@@ -1274,7 +782,7 @@ Depending on the complexity of the content, provide anywhere from 1 to 6 concise
             self.graph.add_edge(self.starting_url, url)
             self.current_iteration = iteration
 
-        self._save_checkpoint(self.current_iteration)
+        self.checkpoint_manager.save(self.current_iteration)
         self.logger.info(
             f"[QUICK_EXPLORE] Complete: explored {len(results)}/{len(links_to_explore)} links")
         return self.synthesizer.synthesize_artifact()
@@ -1300,7 +808,7 @@ Depending on the complexity of the content, provide anywhere from 1 to 6 concise
             if not content:
                 self._backtrack()
                 if iteration % self.checkpoint_interval == 0:
-                    self._save_checkpoint(iteration)
+                    self.checkpoint_manager.save(iteration)
                 continue
 
             insights = self.think(content)
@@ -1315,10 +823,10 @@ Depending on the complexity of the content, provide anywhere from 1 to 6 concise
                 self._draw_graph_visualization(iteration)
 
             if iteration % self.checkpoint_interval == 0 or iteration == self.max_iterations:
-                self._save_checkpoint(iteration)
+                self.checkpoint_manager.save(iteration)
 
         self._draw_graph_visualization(self.current_iteration)
-        self._save_checkpoint(self.current_iteration)
+        self.checkpoint_manager.save(self.current_iteration)
 
         self.logger.info(f"\n[EXPLORE] Exploration complete: visited {len(self.visited_urls)} pages")
         return self.synthesizer.synthesize_artifact()
@@ -1333,7 +841,7 @@ Depending on the complexity of the content, provide anywhere from 1 to 6 concise
 
         # Save final checkpoint with session cost
         if hasattr(self, 'current_iteration') and hasattr(self, 'llm_handler') and self.url_stack:
-            self._save_checkpoint(self.current_iteration)
+            self.checkpoint_manager.save(self.current_iteration)
             self.logger.info("Final checkpoint saved on shutdown")
 
         # Cleanup in reverse order of initialization
