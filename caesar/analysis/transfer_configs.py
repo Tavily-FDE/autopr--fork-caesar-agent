@@ -193,11 +193,12 @@ def setup_transfer_dict_compare_artifacts(
     caesar_only=False):     # Compare against baseline agents
 
     raw_variants = [
+        ('4_23_{cat}', '0425', 'answer_cat_cam.txt'),
         # ('3_28_{cat}',),
         # ('exp_03_2026/3_29_{cat}', '04031'),
         # ('4_1_{cat}', '04031', 'answer_cat_cam.txt'),
         # ('4_5_{cat}', '040406', 'answer_cat_cam.txt')
-        ('4_5_{cat}', '040408', 'answer_cat_cam.txt')
+        # ('4_5_{cat}', '040408', 'answer_cat_cam.txt')
         # ('4_2_{cat}_qe',),
         # ('4_3_{cat}', '040311'),
         # ('4_3_{cat}', '04030'),
@@ -208,9 +209,9 @@ def setup_transfer_dict_compare_artifacts(
         # ('12_13_{cat}', '01072', 'answer_cat_250.txt'),
     ]
     file_patterns = [
-        ('full_answers/*/',           '*merged-?.*'),
-        # ('eli5_answers/*/',         '*merged-eli5-?.[01]*'),
-        # ('eli5_450w_answers/*/',    '*merged-eli5-?.450w*'),
+        ('full_answers/*/',         '*merged-?.*'),
+        ('eli5_answers/*/',         '*merged-eli5-?.[01]*'),
+        ('eli5_450w_answers/*/',    '*merged-eli5-?.450w*'),
     ]
 
     if caesar_only:
@@ -331,6 +332,6 @@ TRANSFER_CONFIGS = {
     '12_13_v2': setup_transfer_dict_12_13_v2,
     '12_13_syn': setup_transfer_dict_12_13_syn_ablation,
     '12_13_iter': setup_transfer_dict_12_13_iter_ablation,
-    'compare_artifacts': setup_transfer_dict_compare_experiments,
+    'compare_artifacts': setup_transfer_dict_compare_artifacts,
     'compare_insights': setup_transfer_dict_compare_insights,
 }
