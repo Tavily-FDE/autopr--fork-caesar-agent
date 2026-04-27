@@ -408,13 +408,11 @@ EXAMPLE OUTPUT:
 
         # Clarity post-process: replace the merged artifact text with a
         # plain-language version. Sources dict and abstract are preserved
-        # unchanged. The clarify prompt instructs the LLM to keep every
-        # citation marker exactly as written; we trust that contract here
-        # the same way we trust the merge LLM's own citation output.
-        if self.synthesis_merge_clarify:
-            clarified = self._post_process_clarify(result)
-            if clarified and clarified.get("artifact"):
-                result["artifact"] = clarified["artifact"]
+        # unchanged. _post_process_clarify is gated internally by
+        # self.synthesis_merge_clarify; it returns None when disabled.
+        clarified = self._post_process_clarify(result)
+        if clarified and clarified.get("artifact"):
+            result["artifact"] = clarified["artifact"]
 
         return result
 
@@ -593,7 +591,12 @@ Respond with JSON:
         prepends the abstract — that would cause the abstract to end up
         embedded in the clarified artifact and duplicated on save).
         Caller replaces only result["artifact"]; result["abstract"] is
-        left untouched."""
+        left untouched.
+
+        Returns None when self.synthesis_merge_clarify is False, so the
+        caller does not need its own flag check."""
+        if not self.synthesis_merge_clarify: return None
+
         artifact_text = result.get("artifact", "")
         if not artifact_text:
             self.logger.error("[CLARIFY] No artifact text to clarify")
