@@ -406,13 +406,16 @@ EXAMPLE OUTPUT:
 
         result["metadata"] = all_drafts[-1].get("metadata", {})
 
-        # Clarity post-process: replace the merged artifact text with a
-        # plain-language version. Sources dict and abstract are preserved
-        # unchanged. _post_process_clarify is gated internally by
+        # Clarity post-process: replace the merged abstract and artifact
+        # with plain-language versions (clarified together so tone is
+        # consistent). Sources dict is preserved unchanged.
+        # _post_process_clarify is gated internally by
         # self.synthesis_merge_clarify; it returns None when disabled.
         clarified = self._post_process_clarify(result)
         if clarified and clarified.get("artifact"):
             result["artifact"] = clarified["artifact"]
+            if clarified.get("abstract"):
+                result["abstract"] = clarified["abstract"]
 
         return result
 
@@ -582,16 +585,18 @@ Respond with JSON:
     # ── Post-processing ───────────────────────────────────────────────────
 
     def _post_process_clarify(self, result: Dict) -> Optional[Dict]:
-        """Polish the merged artifact for plain-language clarity and clean
-        Markdown formatting. Returns {"artifact": <new text>} or None on
-        failure. Does NOT save a file — caller substitutes the text into
-        the merged result so a single canonical merged file is saved.
+        """Polish the merged abstract AND artifact for plain-language clarity
+        and clean Markdown formatting. Returns
+        {"abstract": <new>, "artifact": <new>} or None on failure. Does NOT
+        save a file — caller substitutes the texts into the merged result so
+        a single canonical merged file is saved.
 
-        Reads result["artifact"] directly (NOT _get_artifact_text, which
-        prepends the abstract — that would cause the abstract to end up
-        embedded in the clarified artifact and duplicated on save).
-        Caller replaces only result["artifact"]; result["abstract"] is
-        left untouched.
+        Reads result["abstract"] and result["artifact"] directly (NOT
+        _get_artifact_text, which would concatenate them and cause the
+        abstract to end up embedded inside the clarified artifact and
+        duplicated on save). Both are clarified in one LLM call so tone and
+        terminology stay consistent between the summary and the body.
+        Sources dict is preserved unchanged by the caller.
 
         Returns None when self.synthesis_merge_clarify is False, so the
         caller does not need its own flag check."""
@@ -601,24 +606,31 @@ Respond with JSON:
         if not artifact_text:
             self.logger.error("[CLARIFY] No artifact text to clarify")
             return None
+        abstract_text = result.get("abstract", "")
 
-        self.logger.info("[CLARIFY] Polishing merged artifact for clarity")
+        self.logger.info("[CLARIFY] Polishing merged abstract and artifact for clarity")
 
-        prompt = f"""--- ARTIFACT ---
+        prompt = f"""--- ABSTRACT ---
+{abstract_text}
+--- END OF ABSTRACT ---
+
+--- ARTIFACT ---
 {artifact_text}
 --- END OF ARTIFACT ---
 
 YOUR TASK:
-Rewrite the artifact above to be clearer and easier to read for a
-non-expert but college-educated reader, WITHOUT removing information
-or changing meaning.
+Rewrite BOTH the abstract and the artifact above to be clearer and easier
+to read for a non-expert but college-educated reader, WITHOUT removing
+information or changing meaning. Use the SAME plain-language style across
+both so the summary and the body feel consistent.
 
 CONTENT - preserve, do not strip:
  - Keep every claim, fact, number, recommendation, and named concept.
  - Keep every citation marker EXACTLY as written (e.g., [1], [2,5,7]).
- - Keep the section ordering and the heading hierarchy.
+ - Keep the section ordering and the heading hierarchy in the artifact.
  - The rewrite should be the SAME LENGTH OR LONGER - clarification adds
    words. Never trade information for brevity.
+ - The abstract should remain a concise summary paragraph.
 
 LANGUAGE - translate jargon, do not strip:
  - Replace consultant / business / technical jargon with plain English
@@ -644,19 +656,28 @@ FORMATTING - normalize, do not decorate:
 
 Respond with valid JSON only:
 {{
-    "clarified": "<the rewritten artifact text in markdown>"
+    "clarified_abstract": "<the rewritten abstract text>",
+    "clarified_artifact": "<the rewritten artifact text in markdown>"
 }}"""
 
-        llm_result = self._llm_call(prompt, ["clarified"],
+        llm_result = self._llm_call(prompt,
+            ["clarified_abstract", "clarified_artifact"],
             reasoning="high", label="CLARIFY")
         if not llm_result: return None
 
-        clarified_text = llm_result.get("clarified") or ""
-        if not clarified_text:
-            self.logger.error("[CLARIFY] LLM returned empty clarified text")
+        new_artifact = llm_result.get("clarified_artifact") or ""
+        if not new_artifact:
+            self.logger.error("[CLARIFY] LLM returned empty clarified artifact")
             return None
 
-        return {"artifact": self._normalize_formatting(clarified_text)}
+        # Abstract is best-effort: if the LLM returns an empty string, fall
+        # back to the original abstract rather than blanking it out.
+        new_abstract = llm_result.get("clarified_abstract") or abstract_text
+
+        return {
+            "abstract": self._normalize_formatting(new_abstract),
+            "artifact": self._normalize_formatting(new_artifact),
+        }
 
     @staticmethod
     def _normalize_formatting(text: str) -> str:
