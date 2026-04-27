@@ -2,7 +2,7 @@
 from collections import Counter
 import io
 from typing import Dict, List, Optional, Tuple
-from urllib.parse import urljoin, urlparse
+from urllib.parse import urljoin, urlparse, quote
 
 from bs4 import BeautifulSoup
 from curl_cffi import requests
