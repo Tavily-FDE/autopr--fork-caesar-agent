@@ -154,6 +154,8 @@ CAESAR_CONFIG = {
         "synthesis_max_length": None,
         # Whether to merge all draft artifacts into final artifact
         "synthesis_merge_artifacts": False,
+        # Whether to run a clarity/formatting post-process on the merged artifact
+        "synthesis_merge_clarify": True,
         # Whether to generate ELI5 explanation for artifact text
         "synthesis_eli5": False,
         # Maximum words for ELI5 explanation (None = unspecified word limit)

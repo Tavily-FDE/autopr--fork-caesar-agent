@@ -172,7 +172,7 @@ class ArtifactSynthesizer:
         final = None
         if self.synthesis_merge_artifacts and len(all_drafts) > 1:
             self.logger.info(f"\n{'='*80}\n[MERGING {len(all_drafts)} ARTIFACTS]\n{'='*80}")
-            merged_result = self._merge_artifacts(all_drafts)
+            merged_result = self._merge_artifacts(all_drafts, base_dir=base_dir)
             if merged_result:
                 self._save_synthesis(merged_result, base_dir=base_dir, suffix=f'merged-{len(all_drafts)}')
                 self._post_process_eli5(merged_result, base_dir, suffix=f'merged-eli5-{len(all_drafts)}')
@@ -312,7 +312,8 @@ Respond with JSON:
     # TODO: Ring merge of drafts (feed random draft sequence in connected ring of unique agents)
     # TODO: Debate merge of drafts (multiple of rounds of unique agents critiquing drafts)
 
-    def _merge_artifacts(self, all_drafts: List[Dict]) -> Optional[Dict[str, str]]:
+    def _merge_artifacts(self, all_drafts: List[Dict],
+                         base_dir: str = None) -> Optional[Dict[str, str]]:
         """Merge artifacts from all drafts into a single comprehensive artifact"""
         self.logger.info(f"[MERGE] Generating merged artifact")
         if len(all_drafts) == 0:
@@ -404,6 +405,17 @@ EXAMPLE OUTPUT:
                 result["sources"] = {}
 
         result["metadata"] = all_drafts[-1].get("metadata", {})
+
+        # Clarity post-process: replace the merged artifact text with a
+        # plain-language version. Sources dict and abstract are preserved
+        # unchanged. The clarify prompt instructs the LLM to keep every
+        # citation marker exactly as written; we trust that contract here
+        # the same way we trust the merge LLM's own citation output.
+        if self.synthesis_merge_clarify:
+            clarified = self._post_process_clarify(result)
+            if clarified and clarified.get("artifact"):
+                result["artifact"] = clarified["artifact"]
+
         return result
 
     # ── Q&A pair generation ───────────────────────────────────────────────
@@ -570,6 +582,94 @@ Respond with JSON:
             self.logger.error(f"Failed to save synthesis: {e}")
 
     # ── Post-processing ───────────────────────────────────────────────────
+
+    def _post_process_clarify(self, result: Dict) -> Optional[Dict]:
+        """Polish the merged artifact for plain-language clarity and clean
+        Markdown formatting. Returns {"artifact": <new text>} or None on
+        failure. Does NOT save a file — caller substitutes the text into
+        the merged result so a single canonical merged file is saved.
+
+        Reads result["artifact"] directly (NOT _get_artifact_text, which
+        prepends the abstract — that would cause the abstract to end up
+        embedded in the clarified artifact and duplicated on save).
+        Caller replaces only result["artifact"]; result["abstract"] is
+        left untouched."""
+        artifact_text = result.get("artifact", "")
+        if not artifact_text:
+            self.logger.error("[CLARIFY] No artifact text to clarify")
+            return None
+
+        self.logger.info("[CLARIFY] Polishing merged artifact for clarity")
+
+        prompt = f"""--- ARTIFACT ---
+{artifact_text}
+--- END OF ARTIFACT ---
+
+YOUR TASK:
+Rewrite the artifact above to be clearer and easier to read for a
+non-expert but college-educated reader, WITHOUT removing information
+or changing meaning.
+
+CONTENT - preserve, do not strip:
+ - Keep every claim, fact, number, recommendation, and named concept.
+ - Keep every citation marker EXACTLY as written (e.g., [1], [2,5,7]).
+ - Keep the section ordering and the heading hierarchy.
+ - The rewrite should be the SAME LENGTH OR LONGER - clarification adds
+   words. Never trade information for brevity.
+
+LANGUAGE - translate jargon, do not strip:
+ - Replace consultant / business / technical jargon with plain English
+   where possible. If a technical term is load-bearing, keep it but add
+   a brief inline gloss in parentheses on first use.
+   Examples:
+     "rate compression"  -> "pressure to lower hourly prices"
+     "table stakes"      -> "the minimum expected"
+     "control plane"     -> "central control system"
+     "vertical"          -> "industry sector"
+     "wedge"             -> "starter"
+     "blast radius"      -> "scope of damage if it goes wrong"
+ - Spell out acronyms on first use; use the acronym alone after.
+   (e.g., SSO, SIEM, SOAR, SDLC, ITSM, MCP, FinOps, OEM)
+ - Remove empty connective filler ("at the end of the day", "in essence")
+   that adds no information.
+
+FORMATTING - normalize, do not decorate:
+ - Use Markdown. Use **bold** for emphasis; do NOT use *italics*.
+ - Indent sub-bullets under their parent so visual hierarchy is clear.
+ - Do NOT add a "Sources" or "References" section; citations stay inline.
+ - Do NOT introduce horizontal rules or decorative headings.
+
+Respond with valid JSON only:
+{{
+    "clarified": "<the rewritten artifact text in markdown>"
+}}"""
+
+        llm_result = self._llm_call(prompt, ["clarified"],
+            reasoning="high", label="CLARIFY")
+        if not llm_result: return None
+
+        clarified_text = llm_result.get("clarified") or ""
+        if not clarified_text:
+            self.logger.error("[CLARIFY] LLM returned empty clarified text")
+            return None
+
+        return {"artifact": self._normalize_formatting(clarified_text)}
+
+    @staticmethod
+    def _normalize_formatting(text: str) -> str:
+        """Deterministic Markdown clean-up the LLM is unreliable at:
+        bold-wrapping-italic nesting, stray italics, trailing whitespace,
+        excess blank lines."""
+        # 1. Collapse bold-wrapping-italic (**Foo *Bar***) -> **Foo Bar**
+        text = re.sub(r'\*\*([^*\n]*?)\*([^*\n]+?)\*([^*\n]*?)\*\*',
+                      r'**\1\2\3**', text)
+        # 2. Convert standalone italic (*foo*) to bold (**foo**)
+        text = re.sub(r'(?<!\*)\*([^*\n]+?)\*(?!\*)', r'**\1**', text)
+        # 3. Strip trailing whitespace on every line
+        text = re.sub(r'[ \t]+$', '', text, flags=re.MULTILINE)
+        # 4. Collapse runs of >2 blank lines
+        text = re.sub(r'\n{3,}', '\n\n', text)
+        return text
 
     def _post_process_eli5(self, result: Dict,
         base_dir: str = None,
