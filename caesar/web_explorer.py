@@ -56,7 +56,8 @@ class WebExplorer:
         prev_host = urlparse(prev).netloc
         curr_host = urlparse(url).netloc
         site = 'same-origin' if prev_host and prev_host == curr_host else 'cross-site'
-        return {'Referer': prev, 'Sec-Fetch-Site': site}
+        # Percent-encode non-ASCII so latin-1 header encoding (RFC 7230) never raises
+        return {'Referer': quote(prev, safe=":/?#[]@!$&'()*+,;=~-._%"), 'Sec-Fetch-Site': site}
 
     def fetch_html(self, url: str, referer_url: Optional[str] = None) -> Optional[str]:
         """Fetch HTML or PDF content from URL or local file.
