@@ -193,7 +193,7 @@ def setup_transfer_dict_compare_artifacts(
     caesar_only=False):     # Compare against baseline agents
 
     raw_variants = [
-        ('4_3_{cat}', '0425', 'answer_cat_cam.txt'),
+        ('4_3_{cat}', '0427', 'answer_cat_cam.txt'),
         # ('3_28_{cat}',),
         # ('exp_03_2026/3_29_{cat}', '04031'),
         # ('4_1_{cat}', '04031', 'answer_cat_cam.txt'),
