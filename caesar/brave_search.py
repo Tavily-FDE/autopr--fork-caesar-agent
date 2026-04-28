@@ -29,6 +29,8 @@ BACKOFF_MULTIPLIER = 2
 SEARCH_DELAY = 1
 # Brave API query limits
 MAX_QUERY_CHARS = 400; MAX_QUERY_WORDS = 50
+# Valid values for the shorten_query config (no None / disable option)
+SHORTEN_QUERY_METHODS = ("truncation", "summary")
 
 
 class BraveSearchError(Exception):
@@ -69,6 +71,11 @@ class BraveSearch:
             self.logger.error(f"num_results={self.num_results} exceeds max ({MAX_NUM_RESULTS}), capping")
             self.num_results = MAX_NUM_RESULTS
 
+        if self.shorten_query not in SHORTEN_QUERY_METHODS:
+            raise ValueError(
+                f"shorten_query must be one of {SHORTEN_QUERY_METHODS}, "
+                f"got {self.shorten_query!r}")
+
         self.output_dir = os.path.join(self.agent.get_log_dir(), SEARCH_RESULT_DIR)
         os.makedirs(self.output_dir, exist_ok=True)
 
@@ -105,13 +112,10 @@ class BraveSearch:
         return shortened
 
     def _shorten_query(self, query: str) -> str:
-        """Shorten a query if it exceeds Brave API limits, based on config."""
+        """Shorten a query if it exceeds Brave API limits. self.shorten_query
+        is validated at init to be one of SHORTEN_QUERY_METHODS, so this
+        method never has to handle a disabled or unknown value."""
         if not self._query_exceeds_limits(query):
-            return query
-        if not self.shorten_query:
-            self.logger.error(
-                f"Query exceeds Brave API limits ({len(query)} chars, "
-                f"{len(query.split())} words) but shorten_query is disabled")
             return query
 
         self.logger.info(
@@ -120,11 +124,8 @@ class BraveSearch:
 
         if self.shorten_query == "truncation":
             shortened = self._truncate_query(query)
-        elif self.shorten_query == "summary":
+        else:  # "summary" — guaranteed by init validation
             shortened = self._summarize_query(query)
-        else:
-            self.logger.error(f"Unknown shorten_query method: {self.shorten_query}, skipping")
-            return query
 
         self.logger.info(
             f"Shortened query: {len(shortened)} chars, {len(shortened.split())} words")
