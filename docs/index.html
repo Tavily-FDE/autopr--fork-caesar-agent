@@ -188,19 +188,6 @@
 
   <p>If you are looking for an <strong>agentic RAG system that goes beyond retrieval</strong> — with graph-based exploration, adversarial verification, and multi-draft synthesis — Caesar is for you.</p>
 
-  <h2 id="quickstart">Quickstart</h2>
-  <pre><code>git clone https://github.com/jasonzliang/caesar-agent.git
-cd caesar-agent
-pip install -e .
-
-export OPENAI_API_KEY=your_key
-export BRAVE_API_KEY=your_key      # optional (falls back to DDGS if unset)
-export ANTHROPIC_API_KEY=your_key  # optional, for Claude-based agents
-
-cd caesar
-python run_agent.py config/config_preset/regular.yaml -q "your research question"</code></pre>
-  <p>The agent explores the web, builds a knowledge graph on disk, synthesizes a final artifact, and emits <code>experiment_summary.json</code> with tokens used, cost, wall-time, pages visited, and paths to generated artifacts.</p>
-
   <h2 id="why-caesar">Why Caesar?</h2>
   <p>Current deep-research agents (<strong>ChatGPT Deep Research</strong>, <strong>Perplexity</strong>, <strong>GPT Researcher</strong>, <strong>Gemini Deep Research</strong>) optimize for retrieval precision over a flat sequence of documents. They produce competent summaries but suffer from <em>navigational amnesia</em>, fall into local minima, and generate derivative, consensus-driven outputs.</p>
   <p>Caesar is different:</p>
@@ -252,6 +239,19 @@ python run_agent.py config/config_preset/regular.yaml -q "your research question
 
   <h3>2. Adversarial Artifact Synthesis — Generator–Verifier loop</h3>
   <p>Rather than a single-pass summary, Caesar runs as a recursive self-correction environment. An independent adversarial module formulates orthogonal queries targeting logical weaknesses, missing citations, and contradictions in the current belief state. Multiple drafts are produced iteratively and merged, forcing the agent out of the consensus basin that traps single-pass LLMs.</p>
+
+  <h2 id="quickstart">Quickstart</h2>
+  <pre><code>git clone https://github.com/jasonzliang/caesar-agent.git
+cd caesar-agent
+pip install -e .
+
+export OPENAI_API_KEY=your_key
+export BRAVE_API_KEY=your_key      # optional (falls back to DDGS if unset)
+export ANTHROPIC_API_KEY=your_key  # optional, for Claude-based agents
+
+cd caesar
+python run_agent.py config/config_preset/regular.yaml -q "your research question"</code></pre>
+  <p>The agent explores the web, builds a knowledge graph on disk, synthesizes a final artifact, and emits <code>experiment_summary.json</code> with tokens used, cost, wall-time, pages visited, and paths to generated artifacts.</p>
 
   <h2 id="faq">FAQ</h2>
 
