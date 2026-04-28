@@ -191,6 +191,10 @@ CAESAR_CONFIG = {
         # Shorten long queries to fit API limits (400 chars / 50 words)
         # Options: None (no shortening), "truncation", "summary"
         "shorten_query": "summary",
+        # Force the DDGS metasearch backend regardless of BRAVE_API_KEY.
+        # When False (default), DDGS is still used automatically as a
+        # fallback if BRAVE_API_KEY is not set.
+        "use_ddgs": False,
     },
 
     # Default config for LLM outside of agent exploration

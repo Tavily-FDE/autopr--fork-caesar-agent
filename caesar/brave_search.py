@@ -49,14 +49,21 @@ class BraveSearch:
         self.agent = agent
         self.logger = get_logger()
 
-        # Read API key from environment variable only
-        self.api_key = os.getenv("BRAVE_API_KEY")
-        if not self.api_key:
-            raise APIKeyError("BRAVE_API_KEY environment variable not set")
-
-        # Load other settings from config
+        # Load settings from config first so use_ddgs is set before we decide
+        # which backend to run with.
         self.config = config
         set_attributes_from_config(self, self.config, CAESAR_CONFIG['BraveSearch'].keys())
+
+        # Pick a backend: explicit config override, or auto-fallback to DDGS
+        # when BRAVE_API_KEY is not in the environment. self.api_key is None
+        # in DDGS mode and is only consulted by the Brave path.
+        self.api_key = os.getenv("BRAVE_API_KEY")
+        if not self.use_ddgs and not self.api_key:
+            self.logger.info(
+                "BRAVE_API_KEY not set; falling back to DDGS metasearch backend")
+            self.use_ddgs = True
+        elif self.use_ddgs:
+            self.logger.info("DDGS backend forced via use_ddgs config")
 
         if self.num_results > MAX_NUM_RESULTS:
             self.logger.error(f"num_results={self.num_results} exceeds max ({MAX_NUM_RESULTS}), capping")
@@ -188,13 +195,63 @@ class BraveSearch:
         return f"file://{html_file}"
 
     def _search_with_retry(self, query: str) -> Dict:
-        """Execute search with exponential backoff retry logic"""
+        """Run the active backend with retry. DDGS path uses simple
+        exception-based retry; Brave path keeps the detailed status-code
+        handling that knows about 401/429/5xx semantics."""
+        if self.use_ddgs:
+            return self._search_ddgs_with_retry(query)
+        return self._search_brave_with_retry(query)
+
+    def _search_ddgs_with_retry(self, query: str) -> Dict:
+        """Query DDGS (DuckDuckGo metasearch) and reshape the results to
+        match the Brave dict layout so downstream HTML generation works
+        unchanged. Retries any exception with the same backoff config as
+        the Brave path; DDGS exception types are not stable across
+        versions so we catch broadly here."""
+        try:
+            from ddgs import DDGS
+        except ImportError as e:
+            raise BraveSearchError(
+                "DDGS backend requested but the 'ddgs' package is not "
+                "installed. Install it with: pip install ddgs"
+            ) from e
+
+        client = DDGS()
+        delay = self.retry_delay
+        last_exception = None
+
+        for attempt in range(self.max_retries):
+            try:
+                raw = client.text(query, max_results=self.num_results) or []
+                return {
+                    "web": {"results": [
+                        {"title": r.get("title", ""),
+                         "url": r.get("href", ""),
+                         "description": r.get("body", "")}
+                        for r in raw
+                    ]},
+                    "query": {"original": query},
+                }
+            except Exception as e:
+                last_exception = e
+                self.logger.error(
+                    f"DDGS error: {e}. Retry {attempt + 1}/{self.max_retries} "
+                    f"after {delay}s...")
+                time.sleep(delay)
+                delay *= BACKOFF_MULTIPLIER
+
+        raise BraveSearchError(
+            f"DDGS failed after {self.max_retries} retries"
+        ) from last_exception
+
+    def _search_brave_with_retry(self, query: str) -> Dict:
+        """Execute Brave search with exponential backoff retry logic"""
         last_exception = None
         delay = self.retry_delay
 
         for attempt in range(self.max_retries):
             try:
-                return self._search(query)
+                return self._search_brave(query)
 
             except requests.exceptions.HTTPError as e:
                 last_exception = e
@@ -250,7 +307,7 @@ class BraveSearch:
         # Should never reach here, but just in case
         raise BraveSearchError(f"Failed after {self.max_retries} retries") from last_exception
 
-    def _search(self, query: str) -> Dict:
+    def _search_brave(self, query: str) -> Dict:
         """Query Brave Search API with pagination if num_results > 20"""
         headers = {
             'Accept': 'application/json',
