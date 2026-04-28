@@ -188,11 +188,10 @@ CAESAR_CONFIG = {
         "timeout": 30,
         # Filter duplicate URLs across multiple queries
         "filter_duplicates": True,
-        # Shorten long queries to fit API limits (400/50), options: truncation/summary
+        # Shorten queries to fit API limits (400 char/50 word), options: truncation/summary
         "shorten_query": "summary",
-        # Force the DDGS metasearch backend regardless of BRAVE_API_KEY.
-        # When False (default), DDGS is still used automatically as a
-        # fallback if BRAVE_API_KEY is not set.
+        # When False, DDGS is used automatically if BRAVE_API_KEY not set
+        # When True, force the DDGS backend regardless of BRAVE_API_KEY
         "use_ddgs": False,
     },
 
