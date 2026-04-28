@@ -26,7 +26,7 @@ import traceback
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from caesar.caesar_agent import CaesarAgent
-from rome.config import load_config, format_yaml_like
+from rome.config import LOG_DIR_NAME, load_config, format_yaml_like
 from rome.logger import get_logger
 
 
@@ -233,7 +233,9 @@ def write_experiment_summary(agent, artifact, start_time, logger):
         "config_summary": build_config_summary(agent),
     }
 
-    path = repo / f"{exp_id}.experiment_summary.json"
+    log_dir = repo / LOG_DIR_NAME
+    log_dir.mkdir(parents=True, exist_ok=True)
+    path = log_dir / f"{exp_id}.exp_summary.json"
     try:
         with open(path, 'w', encoding='utf-8') as f:
             json.dump(summary, f, indent=2, ensure_ascii=False, default=str)
