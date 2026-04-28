@@ -643,6 +643,16 @@ LANGUAGE - translate jargon, do not strip:
      "vertical"          -> "industry sector"
      "wedge"             -> "starter"
      "blast radius"      -> "scope of damage if it goes wrong"
+     "thin waist"        -> "narrow central layer everything plugs through"
+     "race to zero"      -> "competitive price collapse"
+     "schema"            -> "data structure"
+     "outcome kicker"    -> "bonus payment tied to outcomes"
+     "rubric"            -> "scoring rule"
+ - Re-gloss specialized terms when they reappear in DISTANT sections of
+   the document, not only on first use. If a non-expert encountering the
+   term again several pages later would not remember the earlier
+   definition, add a brief reminder gloss in parentheses. Better to
+   gloss twice than to leave the reader stranded in a later section.
  - Spell out acronyms on first use; use the acronym alone after.
    (e.g., SSO, SIEM, SOAR, SDLC, ITSM, MCP, FinOps, OEM)
  - Remove empty connective filler ("at the end of the day", "in essence")
