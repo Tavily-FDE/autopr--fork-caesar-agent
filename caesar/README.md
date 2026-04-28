@@ -38,7 +38,7 @@ Caesar operates as an "Insight Hunter" rather than a traditional search engine. 
 - **Knowledge graph construction** tracking exploration paths
 - **Vector knowledge base** for semantic insight storage and retrieval (ChromaDB + LlamaIndex)
 - **Multi-provider LLM support** via litellm: OpenAI, Anthropic, Gemini, or any OpenAI-compatible endpoint
-- **Brave Search integration** for web search during exploration (with automatic DDGS metasearch fallback when `BRAVE_API_KEY` is not set)
+- **Brave Search integration** for web search (auto-fallback to DDGS if `BRAVE_API_KEY` unset)
 - **Multi-draft artifact synthesis** with adversarial query refinement, citation tracking, and generative draft merging
 - **Checkpoint/resume** support for long explorations
 - **Configurable role adaptation** based on exploration content
@@ -77,9 +77,7 @@ export OPENAI_API_KEY="your-openai-api-key"
 export ANTHROPIC_API_KEY="your-anthropic-api-key"
 export GOOGLE_API_KEY="your-google-api-key"
 
-# Optional: enables Brave Search for web-search mode. If unset, Caesar
-# automatically falls back to the DDGS (DuckDuckGo metasearch) backend.
-# Set BraveSearch.use_ddgs=True in config to force DDGS even when this is set.
+# Optional: Brave web search (falls back to DDGS if unset)
 export BRAVE_API_KEY="your-brave-search-api-key"
 ```
 
@@ -556,9 +554,9 @@ The agent stops gracefully when the limit is approached.
 ### Common Issues
 
 **Web search not working**
-- `BRAVE_API_KEY` is optional — if unset, Caesar auto-falls-back to DDGS (DuckDuckGo metasearch); make sure the `ddgs` package is installed (`pip install ddgs`).
-- For Brave specifically, set the environment variable: `export BRAVE_API_KEY="your-key"` (get one at https://brave.com/search/api/).
-- To force DDGS even when a Brave key is set, add `BraveSearch: { use_ddgs: true }` to your config.
+- `BRAVE_API_KEY` is optional; Caesar auto-falls-back to DDGS (`pip install ddgs`).
+- For Brave: `export BRAVE_API_KEY="your-key"` (key from https://brave.com/search/api/).
+- Force DDGS with `BraveSearch: { use_ddgs: true }` in your config.
 
 **"Rate limit exceeded" / transient 429s**
 - LLMHandler has exponential backoff retry logic (up to `max_retries`)
