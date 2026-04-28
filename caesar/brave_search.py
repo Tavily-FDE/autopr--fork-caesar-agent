@@ -29,8 +29,6 @@ BACKOFF_MULTIPLIER = 2
 SEARCH_DELAY = 1
 # Brave API query limits
 MAX_QUERY_CHARS = 400; MAX_QUERY_WORDS = 50
-# Valid values for the shorten_query config (no None / disable option)
-SHORTEN_QUERY_METHODS = ("truncation", "summary")
 
 
 class BraveSearchError(Exception):
@@ -71,9 +69,9 @@ class BraveSearch:
             self.logger.error(f"num_results={self.num_results} exceeds max ({MAX_NUM_RESULTS}), capping")
             self.num_results = MAX_NUM_RESULTS
 
-        if self.shorten_query not in SHORTEN_QUERY_METHODS:
+        if self.shorten_query not in ("truncation", "summary"):
             raise ValueError(
-                f"shorten_query must be one of {SHORTEN_QUERY_METHODS}, "
+                f"shorten_query must be 'truncation' or 'summary', "
                 f"got {self.shorten_query!r}")
 
         self.output_dir = os.path.join(self.agent.get_log_dir(), SEARCH_RESULT_DIR)
@@ -113,8 +111,8 @@ class BraveSearch:
 
     def _shorten_query(self, query: str) -> str:
         """Shorten a query if it exceeds Brave API limits. self.shorten_query
-        is validated at init to be one of SHORTEN_QUERY_METHODS, so this
-        method never has to handle a disabled or unknown value."""
+        is validated at init to be 'truncation' or 'summary', so this method
+        never has to handle a disabled or unknown value."""
         if not self._query_exceeds_limits(query):
             return query
 
