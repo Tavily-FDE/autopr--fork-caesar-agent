@@ -159,9 +159,20 @@ Yes. Configs, judge rubrics, and evaluation scripts are in `caesar/config/` and 
 ## Contributing & Community
 
 - ⭐ **Star the repo** if Caesar is useful for your research
+- 🍴 **[Why fork Caesar?](https://github.com/jasonzliang/caesar-agent/issues/4)** — concrete starting points and good-first-issues for contributors
 - 💬 **[Open a Discussion](https://github.com/jasonzliang/caesar-agent/discussions)** for ideas, questions, or use cases
 - 🐛 **[File an Issue](https://github.com/jasonzliang/caesar-agent/issues)** for bugs or feature requests
 - 🔧 **PRs welcome**, especially new exploration policies, synthesis strategies, and benchmark domains
+
+### Good places to start a fork
+
+| What you want | Open task | Effort |
+|---|---|---|
+| Adapt Caesar for your research field | [#3 Domain-specific config preset](https://github.com/jasonzliang/caesar-agent/issues/3) (legal, biology, finance, …) | 1–2 hrs |
+| Add a new search backend | [#1 Tavily / Exa / Serper backend](https://github.com/jasonzliang/caesar-agent/issues/1) | 2–3 hrs |
+| Experiment with multi-agent synthesis | [#2 Ring-merge synthesis strategy](https://github.com/jasonzliang/caesar-agent/issues/2) | 4–6 hrs |
+
+If you fork Caesar for your own work, drop a comment on [issue #4](https://github.com/jasonzliang/caesar-agent/issues/4) — we'd love to see what you build.
 
 ## Citation
 
