@@ -397,8 +397,8 @@ python run_agent.py config/config_preset/regular.yaml -q "your research question
   <h3>Is Caesar a good ChatGPT Deep Research alternative?</h3>
   <p>Yes, for open-ended creative or cross-disciplinary research. In blinded judge evaluation, Caesar scored 25.29 vs ChatGPT Deep Research's 15.40 on creative reasoning. Caesar is designed for depth and novelty, not latency, so it is not a drop-in replacement for real-time chat scenarios.</p>
 
-  <h3>Can I reproduce the benchmarks?</h3>
-  <p>Yes. Configs, judge rubrics, and evaluation scripts are in <code>caesar/config/</code> and <code>caesar/analysis/</code>.</p>
+  <h3>What does a Caesar run produce?</h3>
+  <p>A cited research artifact (abstract plus body, with inline references to every source URL visited), a serialized knowledge graph of the exploration trajectory, and a JSON run summary capturing tokens, cost, wall-time, pages visited, and per-draft provenance — enough to audit, reproduce, or pipe the result into a downstream system.</p>
 
   <h2 id="citation">Citation</h2>
   <pre><code>@misc{liang26caesar,
