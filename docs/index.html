@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <title>Caesar: Autonomous AI Research Agent — Deep Research Alternative</title>
-  <meta name="description" content="Caesar is an autonomous AI research agent with graph-based deep web exploration and adversarial answer synthesis. Outperforms GPT-5 Deep Research and Gemini 3 Deep Research on creative reasoning (p<0.001).">
+  <meta name="description" content="Caesar is an autonomous AI research agent with graph-based deep web exploration and adversarial answer synthesis. Outperforms GPT-5.2 Deep Research and Gemini 3 Deep Research on creative reasoning (p<0.001).">
   <meta name="keywords" content="AI agent, LLM, RAG, agentic RAG, deep research, autonomous agent, knowledge graph, research agent, ChatGPT Deep Research alternative, Perplexity alternative, Gemini Deep Research alternative, GPT-5, Claude, retrieval augmented generation, scientific discovery">
   <meta name="author" content="Jason Liang, Elliot Meyerson, Risto Miikkulainen">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
@@ -15,7 +15,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Caesar Agent">
   <meta property="og:title" content="Caesar: Autonomous AI Research Agent">
-  <meta property="og:description" content="Deep research agent with graph-based exploration and adversarial synthesis. Outperforms GPT-5 Deep Research on creative reasoning (p<0.001).">
+  <meta property="og:description" content="Deep research agent with graph-based exploration and adversarial synthesis. Outperforms GPT-5.2 Deep Research on creative reasoning (p<0.001).">
   <meta property="og:url" content="https://jasonzliang.github.io/caesar-agent/">
   <meta property="og:image" content="https://jasonzliang.github.io/caesar-agent/caesar.png">
   <meta property="og:image:alt" content="Caesar autonomous research agent architecture diagram">
@@ -24,7 +24,7 @@
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Caesar: Autonomous AI Research Agent">
-  <meta name="twitter:description" content="Deep research agent. Outperforms GPT-5 Deep Research on creative reasoning (p<0.001).">
+  <meta name="twitter:description" content="Deep research agent. Outperforms GPT-5.2 Deep Research on creative reasoning (p<0.001).">
   <meta name="twitter:image" content="https://jasonzliang.github.io/caesar-agent/caesar.png">
 
   <script type="application/ld+json">
@@ -36,7 +36,7 @@
     "applicationCategory": "DeveloperApplication",
     "applicationSubCategory": "AI Research Agent",
     "operatingSystem": "Cross-platform (Python 3.10+)",
-    "description": "Autonomous AI research agent with graph-based deep web exploration and adversarial answer synthesis. An alternative to ChatGPT Deep Research and Perplexity.",
+    "description": "Autonomous AI research agent with graph-based deep web exploration and adversarial answer synthesis. Outperforms ChatGPT Deep Research, Perplexity, and Gemini Deep Research on creative reasoning.",
     "url": "https://github.com/jasonzliang/caesar-agent",
     "downloadUrl": "https://github.com/jasonzliang/caesar-agent",
     "softwareVersion": "0.3.2",
@@ -311,7 +311,7 @@
     <strong>Read the paper:</strong> <a href="https://arxiv.org/abs/2604.20855"><em>Caesar: Deep Agentic Web Exploration for Creative Answer Synthesis</em></a> &middot; <a href="https://jasonzliang.github.io/">Liang</a>, Meyerson, Miikkulainen, 2026 &middot; <a href="https://doi.org/10.48550/arXiv.2604.20855">DOI</a> &middot; <a href="https://arxiv.org/abs/2604.20855">PDF</a>
   </div>
 
-  <p><strong>Caesar</strong> is an autonomous AI research agent. Instead of summarizing a flat list of search results, it builds a dynamic knowledge graph as it explores the web, backtracks when it stagnates, and refines its answer through an adversarial Generator–Verifier loop. In a blinded LLM-as-a-Judge creativity benchmark, Caesar beat <strong>Gemini 3 Deep Research</strong> by 3.02 points and <strong>GPT-5.2 Deep Research</strong> by nearly 10 points — statistically significant at <strong>p &lt; 0.001</strong>.</p>
+  <p><strong>Caesar</strong> is an autonomous AI research agent. Instead of summarizing a flat list of search results, it treats the web as a graph — building a dynamic knowledge graph as it explores, backtracking when it stagnates, and refining its answer through an adversarial Generator–Verifier loop. The result is deeper, more novel synthesis on the open-ended, cross-disciplinary questions retrieval alone cannot answer.</p>
 
   <h2 id="why-caesar">Why Caesar?</h2>
   <p>Today's deep-research agents — <strong>ChatGPT Deep Research</strong>, <strong>Perplexity</strong>, <strong>Gemini Deep Research</strong>, <strong>GPT Researcher</strong> — optimize retrieval precision over a flat sequence of documents. They produce competent summaries but fall into local minima, suffer from <em>navigational amnesia</em>, and converge on derivative, consensus-driven outputs.</p>
@@ -379,7 +379,6 @@ cd caesar
 python run_agent.py config/config_preset/regular.yaml -q "your research question"</code></pre>
   <p>The agent explores the web, builds a knowledge graph on disk, synthesizes a final artifact, and emits <code>exp_summary.json</code> with tokens used, cost, wall-time, pages visited, and paths to generated artifacts.</p>
   -->
-
 
   <h2 id="faq">FAQ</h2>
 
