@@ -193,6 +193,8 @@ CAESAR_CONFIG = {
         # When False, DDGS is used automatically if BRAVE_API_KEY not set
         # When True, force the DDGS backend regardless of BRAVE_API_KEY
         "use_ddgs": False,
+        # When True, force the Tavily backend; auto-enabled if TAVILY_API_KEY is set
+        "use_tavily": False,
     },
 
     # Default config for LLM outside of agent exploration

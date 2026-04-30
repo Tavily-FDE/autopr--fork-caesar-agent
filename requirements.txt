@@ -20,6 +20,7 @@ mem0ai
 
 # Casear Agent Packages
 anthropic
+tavily-python
 beautifulsoup4
 curl_cffi
 google-genai

@@ -57,8 +57,17 @@ class BraveSearch:
         # Pick a backend: explicit config override, or auto-fallback to DDGS
         # when BRAVE_API_KEY is not in the environment. self.api_key is None
         # in DDGS mode and is only consulted by the Brave path.
+        # Priority: explicit use_tavily/use_ddgs flag → TAVILY_API_KEY → BRAVE_API_KEY → DDGS
         self.api_key = os.getenv("BRAVE_API_KEY")
-        if not self.use_ddgs and not self.api_key:
+        self.tavily_api_key = os.getenv("TAVILY_API_KEY")
+
+        if self.use_tavily:
+            self.logger.info("Tavily backend forced via use_tavily config")
+        elif not self.use_ddgs and self.tavily_api_key:
+            self.use_tavily = True
+            self.logger.info(
+                "TAVILY_API_KEY set; using Tavily search backend")
+        elif not self.use_ddgs and not self.api_key:
             self.logger.info(
                 "BRAVE_API_KEY not set; falling back to DDGS metasearch backend")
             self.use_ddgs = True
@@ -197,9 +206,52 @@ class BraveSearch:
         """Run the active backend with retry. DDGS path uses simple
         exception-based retry; Brave path keeps the detailed status-code
         handling that knows about 401/429/5xx semantics."""
+        if self.use_tavily:
+            return self._search_tavily_with_retry(query)
         if self.use_ddgs:
             return self._search_ddgs_with_retry(query)
         return self._search_brave_with_retry(query)
+
+    def _search_tavily_with_retry(self, query: str) -> Dict:
+        """Query Tavily and reshape the results to match the Brave dict layout
+        so downstream HTML generation works unchanged. Retries any exception
+        with the same backoff config as the other backends."""
+        try:
+            from tavily import TavilyClient
+        except ImportError as e:
+            raise BraveSearchError(
+                "Tavily backend requested but the 'tavily-python' package is "
+                "not installed. Install it with: pip install tavily-python"
+            ) from e
+
+        client = TavilyClient(api_key=self.tavily_api_key)
+        delay = self.retry_delay
+        last_exception = None
+
+        for attempt in range(self.max_retries):
+            try:
+                raw = client.search(query, max_results=self.num_results)
+                results = raw.get("results", [])
+                return {
+                    "web": {"results": [
+                        {"title": r.get("title", ""),
+                         "url": r.get("url", ""),
+                         "description": r.get("content", "")}
+                        for r in results
+                    ]},
+                    "query": {"original": query},
+                }
+            except Exception as e:
+                last_exception = e
+                self.logger.error(
+                    f"Tavily error: {e}. Retry {attempt + 1}/{self.max_retries} "
+                    f"after {delay}s...")
+                time.sleep(delay)
+                delay *= BACKOFF_MULTIPLIER
+
+        raise BraveSearchError(
+            f"Tavily failed after {self.max_retries} retries"
+        ) from last_exception
 
     def _search_ddgs_with_retry(self, query: str) -> Dict:
         """Query DDGS (DuckDuckGo metasearch) and reshape the results to
