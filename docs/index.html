@@ -39,7 +39,7 @@
     "description": "Autonomous AI research agent with graph-based deep web exploration and adversarial answer synthesis. An alternative to ChatGPT Deep Research and Perplexity.",
     "url": "https://github.com/jasonzliang/caesar-agent",
     "downloadUrl": "https://github.com/jasonzliang/caesar-agent",
-    "softwareVersion": "0.3.1",
+    "softwareVersion": "0.3.2",
     "license": "https://opensource.org/licenses/MIT",
     "programmingLanguage": "Python",
     "offers": {
@@ -115,51 +115,162 @@
 
   <style>
     :root {
-      --fg: #1a1a1a;
-      --fg-soft: #4a4a4a;
+      --fg: #111827;
+      --fg-soft: #4b5563;
+      --fg-muted: #6b7280;
       --bg: #ffffff;
       --accent: #1e40af;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
       --border: #e5e7eb;
-      --code-bg: #f5f5f5;
+      --code-bg: #f6f7f9;
     }
     * { box-sizing: border-box; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-      line-height: 1.6;
+      font-size: 17px;
+      line-height: 1.65;
       color: var(--fg);
       background: var(--bg);
       margin: 0;
       padding: 0;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
     }
     main {
       max-width: 780px;
       margin: 0 auto;
-      padding: 2rem 1.25rem;
+      padding: 2.5rem 1.25rem 3rem;
     }
-    header { text-align: center; margin-bottom: 2rem; }
-    h1 { font-size: 2rem; margin: 0.3rem 0; }
-    h2 { font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 0.3rem; margin-top: 2.5rem; }
-    h3 { font-size: 1.1rem; margin-top: 1.5rem; }
-    .tagline { color: var(--fg-soft); font-size: 1.1rem; margin: 0.5rem 0; }
-    .byline { font-size: 1rem; margin: 0.25rem 0 0.75rem; }
-    .byline .lead-author { font-weight: 600; }
-    .badges { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin: 1rem 0; }
+    header { text-align: center; margin-bottom: 2.5rem; }
+    h1 { font-size: 2.25rem; margin: 0.4rem 0 0.6rem; letter-spacing: -0.02em; }
+    h2 {
+      font-size: 1.45rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.4rem;
+      margin-top: 3rem;
+      letter-spacing: -0.01em;
+    }
+    h3 { font-size: 1.1rem; margin-top: 1.75rem; }
+    p { margin: 0.85rem 0; }
+
+    .tagline {
+      color: var(--fg-soft);
+      font-size: 1.15rem;
+      line-height: 1.5;
+      margin: 0.5rem auto 0.75rem;
+      max-width: 620px;
+    }
+    .byline {
+      font-size: 0.95rem;
+      color: var(--fg-soft);
+      margin: 0.25rem 0 1rem;
+    }
+    .byline .lead-author { font-weight: 600; color: var(--fg); }
+
+    .badges { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin: 1rem 0 1.25rem; }
     .badges a { text-decoration: none; }
-    .badges img { display: block; }
+    .badges img { display: block; height: 22px; }
+
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      margin: 1.25rem 0 0;
+      padding: 1rem 0.75rem;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: 8px;
+    }
+    .stat { text-align: center; padding: 0 0.25rem; }
+    .stat-num {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--fg-soft);
+      margin-top: 0.35rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 500;
+    }
+    @media (max-width: 540px) {
+      .stat-strip { grid-template-columns: 1fr; gap: 0.75rem; padding: 1rem; }
+      .stat-num { font-size: 1.4rem; }
+    }
+
     .hero-img { width: 100%; max-width: 720px; margin: 1rem auto; display: block; }
-    a { color: var(--accent); }
+    a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
+
     pre, code { font-family: "SF Mono", Menlo, Monaco, Consolas, monospace; }
-    pre { background: var(--code-bg); padding: 1rem; border-radius: 6px; overflow-x: auto; }
-    code { background: var(--code-bg); padding: 0.1rem 0.35rem; border-radius: 3px; font-size: 0.9em; }
-    pre code { background: none; padding: 0; }
-    table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; }
-    th, td { border: 1px solid var(--border); padding: 0.5rem 0.75rem; text-align: left; }
-    th { background: var(--code-bg); font-weight: 600; }
+    pre {
+      background: var(--code-bg);
+      padding: 1rem;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      border: 1px solid var(--border);
+    }
+    code {
+      background: var(--code-bg);
+      padding: 0.1rem 0.35rem;
+      border-radius: 3px;
+      font-size: 0.92em;
+    }
+    pre code { background: none; padding: 0; border: 0; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.25rem 0;
+      font-size: 0.95rem;
+    }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 0.6rem 0.75rem;
+      text-align: left;
+    }
+    th {
+      background: transparent;
+      font-weight: 600;
+      color: var(--fg);
+      border-bottom: 2px solid var(--fg);
+    }
     td.num { text-align: center; font-variant-numeric: tabular-nums; }
+    tr.caesar-row td {
+      background: var(--accent-soft);
+    }
+    tr.caesar-row td:first-child {
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+
     blockquote { border-left: 4px solid var(--accent); padding: 0.5rem 1rem; margin: 1rem 0; background: #f8fafc; }
-    .paper-callout { background: #eff6ff; border: 1px solid #bfdbfe; padding: 1rem; border-radius: 6px; margin: 1.5rem 0; }
-    footer { text-align: center; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--border); color: var(--fg-soft); font-size: 0.9rem; }
+
+    .paper-callout {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 0.85rem 1rem;
+      border-radius: 6px;
+      margin: 1.5rem 0;
+      font-size: 0.95rem;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 3.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      color: var(--fg-muted);
+      font-size: 0.9rem;
+    }
+    footer p { margin: 0.4rem 0; }
   </style>
 </head>
 <body>
@@ -167,8 +278,8 @@
   <header>
     <img class="hero-img" src="caesar.png" alt="Caesar autonomous research agent architecture: Perceive-Think-Act exploration loop feeding a vector knowledge base, and Generator-Verifier adversarial synthesis loop with draft merging">
     <h1>Caesar</h1>
-    <p class="tagline"><strong>Autonomous AI Research Agent.</strong> Deep web exploration and creative answer synthesis. An alternative to ChatGPT Deep Research and Perplexity.</p>
-    <p class="byline">Created by <a href="https://jasonzliang.github.io/" class="lead-author">Jason Liang</a>, with Elliot Meyerson and Risto Miikkulainen</p>
+    <p class="tagline">Autonomous AI research agent. Caesar explores the web as a knowledge graph and refines its answer through adversarial self-critique — writing deeper, more creative syntheses than today's deep-research tools.</p>
+    <p class="byline">By <a href="https://jasonzliang.github.io/" class="lead-author">Jason Liang</a>, Elliot Meyerson, and Risto Miikkulainen</p>
     <div class="badges">
       <a href="https://arxiv.org/abs/2604.20855"><img src="https://img.shields.io/badge/arXiv-2604.20855-b31b1b?logo=arxiv&logoColor=white" alt="arXiv"></a>
       <!-- <a href="https://doi.org/10.48550/arXiv.2604.20855"><img src="https://img.shields.io/badge/DOI-10.48550%2FarXiv.2604.20855-006699?logo=doi&logoColor=white" alt="DOI"></a> -->
@@ -178,21 +289,33 @@
       <!-- <a href="https://github.com/jasonzliang/caesar-agent/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="License"></a> -->
       <!-- <a href="https://github.com/jasonzliang/caesar-agent/releases/tag/0.3.1"><img src="https://img.shields.io/badge/release-0.3.1-brightgreen" alt="Release"></a> -->
     </div>
+    <div class="stat-strip" aria-label="Headline benchmark results">
+      <div class="stat">
+        <div class="stat-num">25.29 / 30</div>
+        <div class="stat-label">Creativity score</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">+3.02</div>
+        <div class="stat-label">over Gemini 3 Deep Research</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">p &lt; 0.001</div>
+        <div class="stat-label">Mann–Whitney U</div>
+      </div>
+    </div>
   </header>
 
   <article>
 
-  <p><strong>Caesar</strong> is an autonomous AI research agent that navigates the web, reasons over a dynamic knowledge graph, and synthesizes novel, grounded answers. In blinded LLM-as-a-Judge creativity evaluations, Caesar scored <strong>25.29 / 30</strong>, beating the runner-up (Gemini 3 Deep Research, 22.27) by <strong>3.02 points</strong>, and outscoring GPT-5.2 Deep Research (15.40) by nearly <strong>10 points</strong>. Statistically significant at <strong>p &lt; 0.001</strong>.</p>
-
   <div class="paper-callout">
-    📄 <strong>Read the paper:</strong> <a href="https://arxiv.org/abs/2604.20855"><em>Caesar: Deep Agentic Web Exploration for Creative Answer Synthesis</em></a> (<a href="https://jasonzliang.github.io/">Liang</a>, Meyerson, Miikkulainen, 2026) &middot; <a href="https://doi.org/10.48550/arXiv.2604.20855">DOI: 10.48550/arXiv.2604.20855</a> &middot; <a href="https://arxiv.org/abs/2604.20855">PDF</a>
+    <strong>Read the paper:</strong> <a href="https://arxiv.org/abs/2604.20855"><em>Caesar: Deep Agentic Web Exploration for Creative Answer Synthesis</em></a> &middot; <a href="https://jasonzliang.github.io/">Liang</a>, Meyerson, Miikkulainen, 2026 &middot; <a href="https://doi.org/10.48550/arXiv.2604.20855">DOI</a> &middot; <a href="https://arxiv.org/abs/2604.20855">PDF</a>
   </div>
 
-  <p>If you are looking for an <strong>agentic RAG system that goes beyond retrieval</strong> — with graph-based exploration, adversarial verification, and multi-draft synthesis — Caesar is for you.</p>
+  <p><strong>Caesar</strong> is an autonomous AI research agent. Instead of summarizing a flat list of search results, it builds a dynamic knowledge graph as it explores the web, backtracks when it stagnates, and refines its answer through an adversarial Generator–Verifier loop. In a blinded LLM-as-a-Judge creativity benchmark, Caesar beat <strong>Gemini 3 Deep Research</strong> by 3.02 points and <strong>GPT-5.2 Deep Research</strong> by nearly 10 points — statistically significant at <strong>p &lt; 0.001</strong>.</p>
 
   <h2 id="why-caesar">Why Caesar?</h2>
-  <p>Current deep-research agents (<strong>ChatGPT Deep Research</strong>, <strong>Perplexity</strong>, <strong>GPT Researcher</strong>, <strong>Gemini Deep Research</strong>) optimize for retrieval precision over a flat sequence of documents. They produce competent summaries but suffer from <em>navigational amnesia</em>, fall into local minima, and generate derivative, consensus-driven outputs.</p>
-  <p>Caesar is different:</p>
+  <p>Today's deep-research agents — <strong>ChatGPT Deep Research</strong>, <strong>Perplexity</strong>, <strong>Gemini Deep Research</strong>, <strong>GPT Researcher</strong> — optimize retrieval precision over a flat sequence of documents. They produce competent summaries but fall into local minima, suffer from <em>navigational amnesia</em>, and converge on derivative, consensus-driven outputs.</p>
+  <p>Caesar is built differently:</p>
 
   <table>
     <thead>
@@ -209,30 +332,30 @@
   </table>
 
   <h2 id="benchmarks">Benchmark Results</h2>
-  <p>Evaluated with a blinded 3-model LLM-as-a-Judge panel (Claude Sonnet 4.5, GPT-5.2, Gemini 3 Pro) across three creativity dimensions (<strong>New</strong>, <strong>Useful</strong>, <strong>Surprising</strong>), scored 0–10 each:</p>
+  <p>Blinded 3-model LLM-as-a-Judge panel (Claude Sonnet 4.5, GPT-5.2, Gemini 3 Pro) scored 0–10 across three creativity dimensions: <strong>New</strong>, <strong>Useful</strong>, <strong>Surprising</strong>.</p>
 
   <table>
     <thead>
       <tr><th>Agent</th><th>New</th><th>Useful</th><th>Surprising</th><th>Total</th></tr>
     </thead>
     <tbody>
-      <tr><td><strong>Caesar</strong></td><td class="num"><strong>8.64</strong></td><td class="num"><strong>8.38</strong></td><td class="num"><strong>8.27</strong></td><td class="num"><strong>25.29</strong></td></tr>
+      <tr class="caesar-row"><td><strong>Caesar</strong></td><td class="num"><strong>8.64</strong></td><td class="num"><strong>8.38</strong></td><td class="num"><strong>8.27</strong></td><td class="num"><strong>25.29</strong></td></tr>
       <tr><td>Gemini 3 Deep Research</td><td class="num">7.69</td><td class="num">7.09</td><td class="num">7.49</td><td class="num">22.27</td></tr>
       <tr><td>Sonnet 4.5 Deep Research</td><td class="num">6.96</td><td class="num">7.20</td><td class="num">6.73</td><td class="num">20.89</td></tr>
       <tr><td>GPT-5.2 Deep Research</td><td class="num">5.02</td><td class="num">6.02</td><td class="num">4.36</td><td class="num">15.40</td></tr>
     </tbody>
   </table>
 
-  <p>Mann–Whitney U, <strong>p &lt; 0.001</strong> across all settings. Ablations confirm both graph-based exploration and the adversarial verifier loop are independently necessary. See the <a href="https://arxiv.org/abs/2604.20855">paper</a> for full methodology, exploration-budget ablation, and judge bias analysis.</p>
+  <p>Mann–Whitney U across all settings: <strong>p &lt; 0.001</strong>. Ablations confirm both graph exploration and the adversarial verifier loop are independently necessary. See the <a href="https://arxiv.org/abs/2604.20855">paper</a> for full methodology, exploration-budget ablation, and judge bias analysis.</p>
 
   <h2 id="use-cases">Use Cases</h2>
-  <p>Caesar shines on open-ended, creative, cross-disciplinary research, where retrieval alone will not work:</p>
+  <p>Caesar is built for open-ended, creative, cross-disciplinary research — the questions retrieval alone cannot answer.</p>
   <ul>
     <li><strong>Hypothesis generation</strong>: novel cross-domain connections (e.g., bridging materials science and biology).</li>
-    <li><strong>Literature synthesis</strong>: graph-grounded review that spots tensions and gaps between papers.</li>
+    <li><strong>Literature synthesis</strong>: graph-grounded review that surfaces tensions and gaps between papers.</li>
     <li><strong>Competitive intelligence</strong>: deep mapping of a technical or market landscape.</li>
     <li><strong>Counterfactual and meta-creative reasoning</strong>: "what if X was different?" style inquiry.</li>
-    <li><strong>Novel solution ideation</strong>: for example, ARC-AGI-style problem exploration.</li>
+    <li><strong>Novel solution ideation</strong>: e.g., ARC-AGI-style problem exploration.</li>
   </ul>
 
   <h2 id="how-it-works">How It Works</h2>
@@ -242,6 +365,7 @@
   <h3>2. Adversarial Artifact Synthesis — Generator–Verifier loop</h3>
   <p>Rather than a single-pass summary, Caesar runs as a recursive self-correction environment. An independent adversarial module formulates orthogonal queries targeting logical weaknesses, missing citations, and contradictions in the current belief state. Multiple drafts are produced iteratively and merged, forcing the agent out of the consensus basin that traps single-pass LLMs.</p>
 
+  <!--
   <h2 id="quickstart">Quickstart</h2>
   <pre><code>git clone https://github.com/jasonzliang/caesar-agent.git
 cd caesar-agent
@@ -253,7 +377,9 @@ export ANTHROPIC_API_KEY=your_key  # optional, for Claude-based agents
 
 cd caesar
 python run_agent.py config/config_preset/regular.yaml -q "your research question"</code></pre>
-  <p>The agent explores the web, builds a knowledge graph on disk, synthesizes a final artifact, and emits <code>experiment_summary.json</code> with tokens used, cost, wall-time, pages visited, and paths to generated artifacts.</p>
+  <p>The agent explores the web, builds a knowledge graph on disk, synthesizes a final artifact, and emits <code>exp_summary.json</code> with tokens used, cost, wall-time, pages visited, and paths to generated artifacts.</p>
+  -->
+
 
   <h2 id="faq">FAQ</h2>
 
@@ -289,14 +415,8 @@ python run_agent.py config/config_preset/regular.yaml -q "your research question
   </article>
 
   <footer>
-    <p>
-      <!-- <a href="https://github.com/jasonzliang/caesar-agent">GitHub</a> &middot; -->
-      <a href="https://arxiv.org/abs/2604.20855">Paper</a> &middot;
-      <a href="https://doi.org/10.48550/arXiv.2604.20855">DOI</a>
-      <!-- <a href="https://github.com/jasonzliang/caesar-agent/issues">Issues</a> &middot; -->
-      <!-- <a href="https://github.com/jasonzliang/caesar-agent/discussions">Discussions</a> -->
-    </p>
-    <p>MIT licensed. Built by <a href="https://jasonzliang.github.io/">Jason Liang</a>.</p>
+    <p>By <a href="https://jasonzliang.github.io/">Jason Liang</a>, Elliot Meyerson, and Risto Miikkulainen</p>
+    <p><a href="https://arxiv.org/abs/2604.20855">arXiv:2604.20855</a></p>
   </footer>
 </main>
 </body>
